@@ -1,0 +1,16 @@
+{
+  "name": "yazar-miyim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Yazar Mıyım? edebiyat uygulaması: uygulama dosyaları ve Claude API vekil sunucusu",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

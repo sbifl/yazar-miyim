@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yazar Mıyım?</title>
+<meta name="claude:search" content="Yazar Mıyım?, edebiyat temelli bir mobil uygulama prototipi: kullanıcı yazarak, sesli okuyarak ya da fotoğraf yükleyerek metin girer, yapay zekâ metnin Tanpınar, Yaşar Kemal, Orhan Pamuk, Dostoyevski, Kafka ve Hugo'dan hangisinin üslubuna benzediğini yüzdelerle, örümcek ağı grafiğiyle ve cümle cümle renklendirerek gösterir. Yazım, noktalama, okuma ve telaffuz hatalarını listeler; Her metin kutusuna mikrofonla konuşarak yazılabilir. Atölyede yazarken öneren gölge yazar, cümleyi öğelerine ayıran cümle ameliyatı, metni sesli ve çizimli bir sahneye çeviren sahne canlandırma ve yazar karakterleriyle mektuplaşma vardır; ayrıca yazar biyografileri, zaman çizelgesi, 'Kim yazdı?' testi, terimler sözlüğü ve edebiyat sohbet asistanı içerir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#100d22);--ink:light-dark(#16122e,#efecff);--mute:light-dark(#5d5878,#a9a3c9);
+--deep:#1d1646;--deep2:light-dark(#f2f0fb,#1a1636);--line:light-dark(#e3e0f0,#2c2752);--acc:#ff5a3c;--card:light-dark(#fff,#16122d);
+--tanpinar:#7b5cd6;--yasar:#e08a1e;--pamuk:#e0263f;--dosto:#b5179e;--kafka:#2a9d8f;--hugo:#2f6fdb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,6vw,40px)}h3{font-size:22px}
+p{margin:.5em 0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+header.top{background:var(--deep);color:#fff;padding:26px 0 28px}
+header.top .wrap{display:flex;flex-direction:column;gap:8px}
+.logo{font-family:"DM Serif Display",serif;font-size:clamp(38px,10vw,52px);line-height:1.05;margin:0;font-weight:400}
+.logo i,.logo b{color:var(--acc);font-style:normal;font-weight:400}
+.tag{color:#c9c2f2;font-size:16px;max-width:34em}
+section.view{display:none;padding:22px 0 30px}
+section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.band{background:var(--deep2);border-radius:20px;padding:18px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--deep2);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:11px;min-height:44px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+textarea,input[type=text],select{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;font-size:16px}
+textarea{min-height:190px;resize:vertical;line-height:1.6}
+.btn{border:0;border-radius:14px;min-height:48px;padding:0 20px;font-weight:700;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--deep2);color:var(--ink)}
+.btn.dark{background:var(--deep);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.mute{color:var(--mute)}.small{font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--deep2)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.authors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.av:has(img){padding:3px}
+.av{overflow:hidden;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;color:#fff;font-family:"DM Serif Display",serif;font-size:clamp(18px,4.5vw,26px)}
+.authors figure{margin:0;text-align:center;font-size:13px;color:#d9d4fa}
+.authors figcaption{margin-top:4px;line-height:1.2;font-size:clamp(10px,2.8vw,13px);hyphens:manual}
+.task{border-left:0;background:linear-gradient(90deg,var(--acc) 0 6px,var(--deep2) 6px);border-radius:14px;padding:12px 14px 12px 20px;margin:14px 0}
+.stack-v>*+*{margin-top:14px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;margin:8px auto}
+.mic.live{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff5a3c88}100%{box-shadow:0 0 0 22px #ff5a3c00}}
+@media (prefers-reduced-motion:reduce){.mic.live{animation:none;outline:4px solid var(--acc)}}
+.live-txt{min-height:80px;white-space:pre-wrap}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:22px;text-align:center;display:block;cursor:pointer}
+.drop img{max-width:100%;max-height:260px;border-radius:12px;margin-top:10px}
+.big{font-family:"DM Serif Display",serif;font-size:clamp(52px,14vw,92px);line-height:.95}
+.hero{border-radius:22px;color:#fff;padding:22px;position:relative;overflow:hidden}
+.hero p{color:#ffffffe0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.bars .t{height:12px;border-radius:6px;background:var(--deep2);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.tile{background:var(--deep2);border-radius:14px;padding:12px}
+.tile b{display:block;font-family:"DM Serif Display",serif;font-size:30px;font-weight:400;line-height:1.1}
+.sent span{padding:2px 2px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.9}
+.err{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.err s{color:var(--acc)}.err ins{text-decoration:none;font-weight:700}
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:var(--deep2);display:grid;place-items:center}
+.diff .x{background:#ff5a3c33;text-decoration:line-through}.diff .p{background:#2a9d8f33}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.side>div{white-space:pre-wrap}
+.share{background:var(--deep);color:#fff;border-radius:24px;padding:26px;max-width:380px;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between}
+.share .big{font-size:64px}
+details.au{border:1px solid var(--line);border-radius:18px;margin:12px 0;overflow:hidden;background:var(--card)}
+details.au summary{list-style:none;display:flex;gap:14px;align-items:center;padding:14px;cursor:pointer;min-height:44px}
+details.au summary::-webkit-details-marker{display:none}
+details.au .av{width:56px;font-size:24px}
+details.au .in{padding:0 16px 16px}
+.works{display:grid;gap:6px;margin:10px 0}
+.works div{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;font-size:15px}
+.works b{font-weight:700}
+.tl .r{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.tl .t{position:relative;height:22px;background:var(--deep2);border-radius:6px}
+.tl .t i{position:absolute;top:0;bottom:0;border-radius:6px;color:#fff;font-size:12px;font-style:normal;padding:0 6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:calc(7.5em + 8px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--deep);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.tabs nav{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{color:#b8b0e8;text-decoration:none;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 10px;min-height:60px}
+.tabs a.on{color:#fff}.tabs a.on svg{color:var(--acc)}
+.tabs svg{width:24px;height:24px}
+.q-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
+.q-opts button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:flex;align-items:center;gap:8px;padding:0 12px}
+.q-opts button.ok{border-color:var(--kafka);background:#2a9d8f22}.q-opts button.no{border-color:var(--acc);background:#ff5a3c22}
+blockquote{margin:0;font-family:"DM Serif Display",serif;font-size:21px;line-height:1.35}
+.gl dt{font-weight:700;margin-top:12px}.gl dd{margin:2px 0 0}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:40vh}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--deep);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--deep2);border-bottom-left-radius:6px}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.sugs button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px}
+.chatbar{position:sticky;bottom:84px;display:flex;gap:8px;background:var(--bg);padding:10px 0}
+.note{font-size:14px;color:var(--mute);background:var(--deep2);border-radius:12px;padding:10px 12px}
+.spin{width:18px;height:18px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hist .h{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{border-radius:12px;padding:8px 12px;background:var(--deep2);font-size:14px;font-weight:600;opacity:.45}
+.badge.on{opacity:1;background:var(--deep);color:#fff}
+.map text{font-family:Figtree,sans-serif;fill:currentColor}
+.tabs nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.fld{position:relative;flex:1 1 auto}
+.radio{background:#120d2a;color:#fff;border-radius:20px;padding:18px;min-height:260px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.onair{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#ffb3a3}
+.onair i{width:12px;height:12px;border-radius:50%;background:#5a2a2a}
+.radio.live .onair i{background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.eq{display:flex;gap:4px;align-items:flex-end;height:46px}
+.eq i{flex:1;background:var(--acc);border-radius:3px;height:12%;opacity:.5}
+.radio.live .eq i{animation:eq .9s ease-in-out infinite alternate;opacity:1}
+.eq i:nth-child(3n){animation-delay:-.3s}.eq i:nth-child(3n+1){animation-delay:-.6s}.eq i:nth-child(4n){animation-duration:.7s}
+@keyframes eq{from{height:10%}to{height:100%}}
+@media (prefers-reduced-motion:reduce){.radio.live .eq i{animation:none;height:60%}}
+.rsp{font-family:"DM Serif Display",serif;font-size:30px;line-height:1.1}
+.rtx{font-size:18px;line-height:1.5;min-height:3em}
+.fld textarea{padding-bottom:58px}.fld input{padding-right:58px}
+.dm{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);color:#fff;display:grid;place-items:center}
+.fld input+.dm{bottom:auto;top:50%;transform:translateY(-50%)}
+.dm.live{background:var(--acc);animation:pulse 1.2s infinite}
+@media (prefers-reduced-motion:reduce){.dm.live{animation:none}}
+.dhint{font-size:14px;color:var(--mute);margin:6px 2px 0}
+.gbox{border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.gbox i{color:var(--mute)}
+.sw{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.sent span{cursor:pointer}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.part{display:flex;flex-direction:column;border-radius:10px;padding:6px 10px;border-bottom:4px solid}
+.part b{font-weight:600}.part small{font-size:13px;color:var(--mute)}
+.ver{border-left:4px solid;padding:8px 12px;margin:10px 0;background:var(--deep2);border-radius:0 12px 12px 0}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#111;aspect-ratio:36/22;margin-top:14px}
+.stage svg{display:block;width:100%;height:100%}
+.bub{position:absolute;top:6%;transform:translateX(-50%);max-width:min(70%,320px);background:#fff;color:#16122e;border-radius:14px;padding:8px 12px;font-size:clamp(13px,2.6vw,15px);line-height:1.35;box-shadow:0 6px 20px #0005;transition:left .3s}
+.bub:empty,.cap:empty{display:none}
+.cap{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;padding:8px 14px;font-size:clamp(13px,2.6vw,15px);font-style:italic}
+.fig.sp{animation:bob .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom}
+@keyframes bob{to{transform:translateY(-5px) scale(1.04)}}
+.rain{animation:fall .6s linear infinite}.snow{animation:fall 5s linear infinite}.wind{animation:blow 3s linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+@keyframes blow{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.wave{animation:blow 6s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.fig.sp,.rain,.snow,.wind,.wave{animation:none}}
+#scLines li{padding:6px 8px;border-radius:10px}#scLines li.on{background:var(--deep2);font-weight:600}
+.letter{border-top:6px solid;background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 0 var(--line)}
+.letter .lt{font-family:"DM Serif Display",serif;font-size:20px}
+.letter .body{white-space:pre-wrap;margin:10px 0}
+.letter.me{border-top-color:var(--deep);margin-left:10%}
+.aus{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.aus button{flex:none;border:2px solid transparent;background:var(--deep2);border-radius:99px;padding:6px 14px 6px 6px;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.aus button .av{width:32px;font-size:14px}
+.aus button[aria-pressed=true]{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1 class="logo"><b>Yazar</b> Mıyım<i>?</i></h1>
+  <div class="tag">Yaz, sesli oku ya da fotoğrafla. Kalemin hangi büyük yazara benziyor, birlikte bulalım.</div>
+</div></header>
+
+<main>
+<!-- YAZ -->
+<section class="view" id="v-yaz">
+ <div style="background:var(--deep);color:#fff;margin-top:-22px;padding:4px 0 22px">
+  <div class="wrap">
+   <div class="authors" id="avRow"></div>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="task" id="taskBox"></div>
+  <div class="seg" role="group" aria-label="Giriş biçimi">
+   <button id="m-yazi" aria-pressed="true" data-m="yazi">Yaz</button>
+   <button id="m-ses" aria-pressed="false" data-m="ses">Sesli oku</button>
+   <button id="m-gorsel" aria-pressed="false" data-m="gorsel">Fotoğraf</button>
+  </div>
+
+  <div id="p-yazi" class="stack-v" style="margin-top:14px">
+   <textarea id="txt" aria-label="Metniniz" placeholder="Bir paragraf yazın: bir sabah, bir sokak, bir hatıra…"></textarea>
+   <div class="row sp"><label class="sw"><input type="checkbox" id="gOn"> Gölge yazar</label><select id="gA" style="flex:1 1 160px;width:auto" aria-label="Gölge yazar kim olsun"></select></div>
+   <div class="gbox" id="ghost" hidden aria-live="polite"><div><span class="small mute" id="gWho"></span><br><i id="gT"></i></div><div class="row"><button class="btn ghost" id="gNo" style="min-height:44px">Başka</button><button class="btn" id="gYes" style="min-height:44px">Ekle</button></div></div>
+   <div class="row sp"><span class="mute small" id="cnt">0 kelime</span>
+    <div class="row"><button class="btn ghost" id="ornek">Örnek metin</button><button class="btn" id="go-yazi">Analiz et</button></div></div>
+  </div>
+
+  <div id="p-ses" class="stack-v" style="margin-top:14px" hidden>
+   <div class="row"><label class="small mute" for="sesHedef">Ne okuyacaksınız?</label></div>
+   <select id="sesHedef"></select>
+   <div class="band" id="hedefBox"><blockquote id="hedefTxt"></blockquote></div>
+   <button class="mic" id="mic" aria-label="Kaydı başlat"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+   <p class="mute small" style="text-align:center" id="micNote">Düğmeye basın ve okumaya başlayın.</p>
+   <label class="small mute" for="sesTxt">Konuşma dökümü (düzeltmeyin; hatalar buradan bulunur)</label>
+   <textarea id="sesTxt" class="live-txt" style="min-height:110px"></textarea>
+   <div class="row sp"><span class="mute small" id="sesSure"></span><button class="btn" id="go-ses">Okumayı analiz et</button></div>
+  </div>
+
+  <div id="p-gorsel" class="stack-v" style="margin-top:14px" hidden>
+   <label class="drop" for="img"><b>Fotoğraf seçin</b><br><span class="mute small">El yazısı defter sayfası ya da basılı metin. Yazı okunup analiz edilir.</span><img id="imgPrev" alt="" hidden></label>
+   <input type="file" id="img" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+   <div class="row sp"><span class="mute small" id="imgName"></span><button class="btn" id="go-gorsel" disabled>Görseli analiz et</button></div>
+  </div>
+  <p class="note" id="aiNote" style="margin-top:16px">Yapay zekâ bağlanıyor…</p>
+ </div>
+</section>
+
+<!-- SONUÇ -->
+<section class="view" id="v-sonuc"><div class="wrap" id="res">
+ <h2>Henüz sonuç yok</h2><p class="mute">Önce bir metin yazın, okuyun ya da fotoğraf yükleyin.</p><a class="btn" href="#yaz">Metin gir</a>
+</div></section>
+
+<!-- ATÖLYE -->
+<section class="view" id="v-atolye"><div class="wrap">
+ <h2>Atölye</h2>
+ <p class="mute">Cümleyi ameliyat masasına yatır, bir pasajı sahneye koy, bir yazarla mektuplaş.</p>
+ <div class="seg" role="group" aria-label="Atölye bölümü" style="margin-top:14px">
+  <button data-s="ameliyat" aria-pressed="true">Cümle ameliyatı</button><button data-s="sahne" aria-pressed="false">Sahne</button><button data-s="mektup" aria-pressed="false">Mektuplar</button>
+ </div>
+ <div id="s-ameliyat" class="stack-v" style="margin-top:14px">
+  <textarea id="amIn" style="min-height:90px" placeholder="Bir cümle yazın. Sonuç ekranında bir cümleye dokunarak da buraya getirebilirsiniz."></textarea>
+  <div class="row sp"><span class="small mute">Öğeler, cümle türü, söz sanatları ve altı yazarın aynı cümleyi kuruşu.</span><button class="btn" id="amGo">Ameliyata al</button></div>
+  <div id="amOut"></div>
+ </div>
+ <div id="s-sahne" class="stack-v" style="margin-top:14px" hidden>
+  <label class="small mute" for="scSrc">Hangi metin sahnelensin?</label>
+  <select id="scSrc"></select>
+  <textarea id="scTxt" style="min-height:100px" placeholder="Sahnelenecek metni yazın" hidden></textarea>
+  <div class="seg" id="scFmt" role="group" aria-label="Biçim" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-f="gorsel" aria-pressed="true">Görsel sahne</button><button data-f="radyo" aria-pressed="false">Radyo tiyatrosu</button></div>
+  <div class="row sp"><span class="small mute">Karakterler tonlarıyla seslendirilir; ortam sesleri ve efektler eklenir.</span><button class="btn" id="scGo">Sahneyi kur</button></div>
+  <div class="radio" id="radio" hidden><div class="row sp"><span class="onair"><i></i>YAYINDA</span><span class="small" id="rTitle"></span></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rsp" id="rSp"></div><div class="rtx" id="rTx"></div><div class="small" id="rTon" style="opacity:.75;font-style:italic"></div></div>
+  <div class="stage" id="stage" hidden><svg id="scSvg" viewBox="0 0 360 220" role="img" aria-label="Sahne"></svg><div class="bub" id="bub"></div><div class="cap" id="cap"></div></div>
+  <div class="row" id="scCtl" hidden><button class="btn dark" id="scPlay">Oynat</button><button class="btn ghost" id="scStop">Durdur</button><span class="small mute" id="scTitle"></span></div>
+  <ol id="scLines"></ol>
+ </div>
+ <div id="s-mektup" style="margin-top:14px" hidden>
+  <div class="aus" id="mkAus" role="group" aria-label="Mektuplaşılacak yazar"></div>
+  <p class="note">Mektuplar eğitim amaçlı birer <b>canlandırmadır</b>; yazarın hayatına ve üslubuna dayanır, gerçek mektup değildir. Orhan Pamuk yaşayan bir yazar olduğu için onun yerine, onun romanlarındaki gibi hayali bir İstanbullu anlatıcı yazar.</p>
+  <div id="mkThread"></div>
+  <div class="stack-v" style="margin-top:12px">
+   <button class="btn dark" id="mkNew">Yeni mektup iste</button>
+   <textarea id="mkIn" style="min-height:130px" placeholder="Cevabınızı yazın…" aria-label="Cevap mektubunuz"></textarea>
+   <div class="row sp"><span class="small mute">Cevabınızın üslubu da değerlendirilir.</span><button class="btn" id="mkGo">Cevabı gönder</button></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- YAZARLAR -->
+<section class="view" id="v-yazarlar"><div class="wrap">
+ <h2>Altı yazar, iki yüzyıl</h2>
+ <p class="mute">Hugo doğduğunda Dostoyevski henüz yoktu; Pamuk doğduğunda Tanpınar hâlâ yazıyordu. Hepsini tek çizgide görün.</p>
+ <div class="card" style="margin:16px 0"><div class="tl" id="tl"></div><div class="axis"><span>1800</span><span>1850</span><span>1900</span><span>1950</span><span>2000</span><span>2026</span></div></div>
+ <div id="auList"></div>
+ <h3 style="margin-top:28px">Temalar yazarları nasıl bağlıyor?</h3>
+ <p class="mute small">Bir yazara dokunun; bağlandığı temalar öne çıkar.</p>
+ <div class="card map" style="color:var(--ink)"><svg id="map" role="img" aria-label="Yazar ve tema bağlantı haritası" style="width:100%;max-width:560px;display:block;margin:auto"></svg></div>
+ <details class="note" style="margin-top:16px"><summary style="cursor:pointer;min-height:32px"><b>Fotoğraf kaynakları ve lisanslar</b></summary><ul id="credits" style="margin:8px 0 0;padding-left:18px"></ul></details>
+ <div class="note" style="margin-top:16px"><b>Çeviri notu.</b> Dostoyevski, Kafka ve Hugo'yu Türkçe çevirilerden okuyoruz. Uygulamanın "üslup" dediği şey bu yazarlar için kısmen çevirmenin dilidir. <b>Telif notu.</b> Tanpınar, Yaşar Kemal ve Pamuk'un eserleri ile yabancı yazarların Türkçe çevirileri telifle korunur. Bu yüzden uygulamadaki örnek pasajlar eserlerden alıntı değil, üslubu taklit eden özgün metinlerdir.</div>
+</div></section>
+
+<!-- ÖĞREN -->
+<section class="view" id="v-ogren"><div class="wrap stack-v">
+ <h2>Kim yazdı?</h2>
+ <div class="card" id="quiz"></div>
+ <h3 style="margin-top:26px">İlerlemen</h3>
+ <div class="card"><div class="badges" id="badges"></div><div class="hist" id="hist" style="margin-top:12px"></div></div>
+ <h3 style="margin-top:26px">Diksiyon: tekerlemeler</h3>
+ <div class="card" id="tek"></div>
+ <h3 style="margin-top:26px">Edebi terimler sözlüğü</h3>
+ <div class="card"><input type="text" id="glq" placeholder="Terim ara: ironi, üstkurmaca…" aria-label="Terim ara"><dl class="gl" id="gl"></dl></div>
+</div></section>
+
+<!-- ASİSTAN -->
+<section class="view" id="v-asistan"><div class="wrap">
+ <h2>Kalem'e sor</h2>
+ <p class="mute">Uygulamanın edebiyat asistanı. Yazarlar, eserler, akımlar, ödevler… Kısa alıntılarla, kaynağını belirterek cevaplar.</p>
+ <div class="row sp"><label class="sw"><input type="checkbox" id="vOn"> Cevapları sesli oku</label><span class="small mute">Mikrofona dokunup sorunuzu söyleyin; bitince kendiliğinden sorulur.</span></div>
+ <div class="sugs" id="sugs"></div>
+ <div class="chat" id="chat"></div>
+ <form class="chatbar" id="chatF"><input type="text" id="chatIn" placeholder="Sorunuzu yazın…" aria-label="Soru" autocomplete="off"><button class="btn" id="chatGo">Sor</button></form>
+</div></section>
+</main>
+
+<div class="tabs"><nav id="tabs"></nav></div>
+
+<script>
+{
+const A=[
+{id:'tanpinar',foto:'img/tanpinar.jpg',kaynak:['TBMM arşivi, 1943','Kamu malı','https://commons.wikimedia.org/wiki/File:Ahmet_Hamdi_Tanp%C4%B1nar_TBMM_foto%C4%9Fraf%C4%B1.jpg'],ad:'Ahmet Hamdi Tanpınar',k:'Tanpınar',ek:'ım',ini:'AT',y:[1901,1962],ulke:'Türkiye',
+ uslup:'Şiirsel, müzikli, uzun ve imgeli cümleler; Bergson etkisinde zaman ve hafıza; Doğu-Batı arasında kalmışlık; İstanbul; Saatleri Ayarlama Enstitüsü\'nde bürokrasiyi ve yarım modernleşmeyi hicveden ironi.',
+ bio:'İstanbul\'da doğdu; babası kadı olduğu için çocukluğu Sinop, Siirt, Kerkük, Antalya gibi şehirlerde geçti. Yahya Kemal\'in öğrencisiydi; İstanbul Üniversitesi\'nde yeni Türk edebiyatı kürsüsünde ders verdi, bir dönem milletvekilliği yaptı. Şiir, roman, deneme ve edebiyat tarihi yazdı. Değeri büyük ölçüde ölümünden sonra anlaşıldı.',
+ eser:[[1943,'Abdullah Efendi\'nin Rüyaları','Öyküler'],[1946,'Beş Şehir','Ankara, Erzurum, Konya, Bursa ve İstanbul üzerine denemeler'],[1949,'Huzur','Mümtaz ile Nuran\'ın aşkı; Doğu-Batı, musiki ve İstanbul'],[1961,'Saatleri Ayarlama Enstitüsü','Bürokrasi ve modernleşme üzerine ironik roman'],[1961,'Şiirler','Tek şiir kitabı'],[1973,'Sahnenin Dışındakiler','Ölümünden sonra kitaplaştı']],
+ tema:['Zaman ve hafıza','Doğu ve Batı','İstanbul','Bürokrasi','Yabancılaşma']},
+{id:'yasar',ad:'Yaşar Kemal',k:'Yaşar Kemal',ek:'im',ini:'YK',y:[1923,2015],ulke:'Türkiye',
+ uslup:'Destansı ve masalsı anlatım; sözlü kültür ve halk anlatıları; çok canlı doğa betimlemeleri; Çukurova köylüsü, ağalık düzeni, yoksulluk; gerçekçilikle efsaneyi harmanlar, Anadolu ağzını edebi dile taşır.',
+ bio:'Asıl adı Kemal Sadık Gökçeli. Osmaniye\'nin Hemite köyünde doğdu; çocukken bir gözünü kaybetti. Irgatlık, arzuhalcilik, öğretmen vekilliği yaptı; Cumhuriyet gazetesinde muhabirlik yaparken röportajlarıyla tanındı. İnce Memed onu dünyaya tanıttı; kitapları kırktan fazla dile çevrildi.',
+ eser:[[1955,'İnce Memed 1','Eşkıyalığa itilen köylü delikanlının destanı (4 cilt, 1955–1987)'],[1960,'Ortadirek','Dağlar ve Kuşlar üçlemesinin ilki'],[1963,'Yer Demir Gök Bakır','Dağlar ve Kuşlar üçlemesinin ikincisi'],[1968,'Ölmez Otu','Üçlemenin son kitabı'],[1970,'Ağrıdağı Efsanesi','Ahmet ile Gülbahar\'ın efsanesi'],[1971,'Binboğalar Efsanesi','Göçebe Türkmenlerin dramı']],
+ tema:['Doğa','Yoksulluk ve adalet','Efsane ve destan','Köy ve ağalık']},
+{id:'pamuk',foto:'img/pamuk.jpg',kaynak:['David Shankbone, 2009 (kırpıldı)','CC BY 3.0','https://commons.wikimedia.org/wiki/File:Orhan_Pamuk_2009_Shankbone.jpg','https://creativecommons.org/licenses/by/3.0/'],ad:'Orhan Pamuk',k:'Pamuk',ek:'um',ini:'OP',y:[1952,null],ulke:'Türkiye',
+ uslup:'Postmodern; çok sesli anlatım (her bölümü farklı karakterin, bir rengin, bir ağacın anlatması); üstkurmaca, okura seslenme; kimlik arayışı; hüzünlü İstanbul; nesneler, müzeler, listeler.',
+ bio:'İstanbul\'da doğdu. Mimarlık eğitimini yarıda bırakıp gazetecilik okudu, yazmaya kendini adadı. 2006\'da Nobel Edebiyat Ödülü\'nü alan ilk Türk yazar oldu. Masumiyet Müzesi\'ni gerçek bir müze olarak da Çukurcuma\'da kurdu.',
+ eser:[[1982,'Cevdet Bey ve Oğulları','Bir ailenin üç kuşağı'],[1985,'Beyaz Kale','Efendi ve köle, kimlik değiş tokuşu'],[1990,'Kara Kitap','Kayıp eşini arayan Galip; İstanbul labirenti'],[1998,'Benim Adım Kırmızı','Nakkaşlar, cinayet ve çok seslilik'],[2002,'Kar','Kars\'ta siyaset ve inanç'],[2008,'Masumiyet Müzesi','Kemal\'in nesnelerle anlattığı aşk']],
+ tema:['İstanbul','Doğu ve Batı','Kimlik','Çok seslilik','Zaman ve hafıza']},
+{id:'dosto',foto:'img/dosto.jpg',kaynak:['Vasili Perov, yağlıboya portre, 1872','Kamu malı','https://commons.wikimedia.org/wiki/File:Vasily_Perov_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%A4.%D0%9C.%D0%94%D0%BE%D1%81%D1%82%D0%BE%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_-_Google_Art_Project.jpg'],ad:'Fyodor Dostoyevski',k:'Dostoyevski',ek:'yim',ini:'FD',y:[1821,1881],ulke:'Rusya',
+ uslup:'Psikolojik roman; karakterin iç dünyasına derin iniş; yoğun, tartışmacı, ateşli diyaloglar; ünlemler, tekrarlar, itiraflar; gergin olay örgüsü; vicdan, inanç, suç, özgürlük; çok seslilik (Bahtin).',
+ bio:'Moskova\'da doğdu. 1849\'da Petraşevski çevresine katıldığı için idama mahkûm edildi; kurşuna dizilmek üzereyken cezası Sibirya\'da kürek cezasına çevrildi. Sara hastalığı, kumar borçları ve yoksullukla boğuşarak yazdı. Son romanı Karamazov Kardeşler\'i bitirdikten kısa süre sonra öldü.',
+ eser:[[1846,'İnsancıklar','Mektuplarla yoksulluk'],[1864,'Yeraltından Notlar','Hasta, öfkeli bir bilincin itirafı'],[1866,'Suç ve Ceza','Raskolnikov, cinayet ve vicdan'],[1869,'Budala','"Tamamen iyi bir insan": Prens Mışkin'],[1872,'Cinler (Ecinniler)','Nihilizm ve devrimci hücreler'],[1880,'Karamazov Kardeşler','Baba katli, inanç ve özgürlük']],
+ tema:['Vicdan ve suç','Yoksulluk ve adalet','Çok seslilik','Yabancılaşma']},
+{id:'kafka',foto:'img/kafka.jpg',kaynak:['Fotoğrafçısı bilinmiyor, 1923','Kamu malı','https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg'],ad:'Franz Kafka',k:'Kafka',ek:'yım',ini:'FK',y:[1883,1924],ulke:'Prag (Almanca)',
+ uslup:'Sade, soğukkanlı, neredeyse resmî bir dil; olaylar absürt ve kâbus gibi; bürokrasi, mahkeme, izin, dilekçe; suçluluk duygusu; yabancılaşma; olağanüstü olay olağan bir tonla anlatılır (Kafkaesk).',
+ bio:'Prag\'da Almanca konuşan Yahudi bir ailede doğdu. Hukuk okudu, ömrünün çoğunu bir işçi kaza sigortası kurumunda memur olarak geçirdi; gece yazdı. Babasıyla gergin ilişkisini Babaya Mektup\'ta anlattı. Veremden öldü; yazılarının yakılmasını istedi ama dostu Max Brod bunları yayımladı.',
+ eser:[[1915,'Dönüşüm','Gregor Samsa bir sabah böceğe dönüşür'],[1919,'Ceza Sömürgesi','Bir infaz makinesi'],[1919,'Babaya Mektup','Gönderilmemiş mektup (yazılışı)'],[1925,'Dava','Josef K. bilmediği bir suçtan yargılanır'],[1926,'Şato','K. şatoya bir türlü ulaşamaz'],[1927,'Amerika','Tamamlanmamış ilk roman']],
+ tema:['Bürokrasi','Yabancılaşma','Vicdan ve suç','Absürt']},
+{id:'hugo',foto:'img/hugo.jpg',kaynak:['Étienne Carjat, 1876','Kamu malı','https://commons.wikimedia.org/wiki/File:Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg'],ad:'Victor Hugo',k:'Hugo',ek:'yum',ini:'VH',y:[1802,1885],ulke:'Fransa',
+ uslup:'Romantizm; coşkulu, görkemli, hitabet dolu anlatım; okura ve topluma seslenmeler; tarih, mimari ve toplum üzerine uzun aralar; iyi-kötü karşıtlığı; adalet, merhamet, yoksulluk.',
+ bio:'Besançon\'da doğdu. Cromwell önsözü (1827) ve Hernani (1830) ile Fransız romantizminin önderi oldu. III. Napolyon\'un darbesine karşı çıktığı için yaklaşık yirmi yıl sürgünde, çoğunu Guernsey adasında yaşadı. Öldüğünde cenazesine yüz binler katıldı, Panthéon\'a gömüldü.',
+ eser:[[1831,'Notre-Dame\'ın Kamburu','Quasimodo, Esmeralda ve katedral'],[1856,'Seyirler (Les Contemplations)','Şiirler'],[1862,'Sefiller','Jean Valjean, Javert ve merhamet'],[1866,'Deniz İşçileri','İnsanın denizle savaşı'],[1869,'Gülen Adam','Yüzü kesilmiş bir çocuğun hikâyesi'],[1874,'Doksan Üç','Devrim ve vicdan']],
+ tema:['Yoksulluk ve adalet','Vicdan ve suç','Efsane ve destan','Tarih ve mimari']}
+];
+const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+const avH=a=>a.foto?`<img src="${a.foto}" alt="${a.ad}" loading="lazy">`:a.ini;
+const col=id=>`var(--${id})`;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Üslubu taklit eden özgün pasajlar (alıntı değil) */
+const PAS=[
+['tanpinar','Akşam, Boğaz\'ın sularına eski bir şarkının son mısraı gibi iniyordu. Her şeyin bir saatin içinde değil, bir hatıranın içinde yaşandığını düşündü; zaman, bu mavi ve altın aydınlıkta, kendi kendini dinleyen bir musikiydi.'],
+['tanpinar','Enstitümüzün en büyük başarısı, hiçbir saati ayarlamadan herkesi ayarlanmış saatlere inandırmasıydı. Müdürümüz bunu bir medeniyet meselesi sayar, her sabah bize geç kalmanın Doğu\'ya, vaktinde gelmenin Batı\'ya ait olduğunu anlatırdı.'],
+['yasar','Toros\'un doruklarından inen rüzgâr, ovayı bir ucundan tutup silkeledi. Dikenler çatırdadı, keklikler kalktı. Güneş toprağın üstüne bir demirci ocağı gibi abanmıştı; ırgatlar ağanın tarlasında, terleri gözlerine aka aka, hiç konuşmadan çalışıyorlardı.'],
+['yasar','Derler ki o gece dağın başında bir ışık yandı, yandı da sabaha dek sönmedi. Kimi buna eşkıyanın ateşi dedi, kimi yetim bir kızın duası. Köyün yaşlıları ise başlarını sallayıp sustular, çünkü bilirlerdi: dağ, kimin derdini taşıyacağını kendi seçer.'],
+['pamuk','Şimdi bu satırları okurken, sevgili okur, benim kim olduğumu merak ettiğinizi biliyorum. Ben bu hikâyede bir renk, bir sokak lambası, belki de karla örtülü bir şehrin sizin için uydurduğum hüznüyüm.'],
+['pamuk','Onunla geçirdiğim her öğleden sonradan bir eşya sakladım: bir toka, bir çay kaşığı, kenarı kıvrılmış bir sinema bileti. Yıllar sonra hepsini camlı bir dolaba dizdiğimde, mutluluğun bir an değil, o anı hatırlatan nesnelerin toplamı olduğunu anladım.'],
+['dosto','— Peki ya vicdan? diye bağırdı birden, yüzü kıpkırmızı kesilerek. Vicdan dediğiniz nedir ki? İnsan acı çekmeyi o kadar sever ki, bazen sırf acı çeksin diye kendi elleriyle bir suç uydurur! Evet, evet, gülmeyin, ben bunu kendimde gördüm!'],
+['dosto','Üç gündür odasından çıkmamıştı. Tavana bakıyor, kafasındaki düşüncenin bir ateş gibi büyüdüğünü hissediyordu. "Ya haklıysam?" diye fısıldadı. "Ya herkesin korktuğu sınırı aşmaya cesaret eden tek kişi bensem?" Sonra kendi sesinden korktu.'],
+['kafka','Bir salı sabahı K., kapısının önünde kendisi için hazırlanmış bir yazı buldu. Yazıda, henüz yapmadığı bir başvurunun reddedildiği bildiriliyordu. K. bunu tuhaf bulmadı; yalnızca ret yazısını hangi kata, hangi memura götüreceğini bilmediği için hafifçe huzursuzlandı.'],
+['kafka','Uyandığında kollarının yerinde iki ince, kahverengi dal olduğunu fark etti. Önce işe geç kalacağını düşündü. Müdür bu tür mazeretleri sevmezdi; geçen yıl bir meslektaşı taşa dönüştüğü için izin istemiş ve dosyasına uyarı almıştı.'],
+['hugo','Paris o kış açtı. Açlık sokaklarda bir dilenci gibi dolaşıyor, kapı kapı geziyor, en çok da çocukların kapısını çalıyordu. Ey toplum! Bir ekmek çaldı diye bir insanı yıllarca kürek mahkûmu eden sen, o ekmeği hiç bulamayan çocuğa ne cevap vereceksin?'],
+['hugo','Katedral bir taş senfoni gibi yükseliyordu. Her sütunu bir yüzyılın, her kemeri bir kuşağın imzasını taşıyordu. Bu bina bir kitaptı; matbaadan önce halkın okuduğu, taşla yazılmış büyük kitap.']
+];
+const TEK=['Şu köşe yaz köşesi, şu köşe kış köşesi, ortada su şişesi.','Bir berber bir berbere, bre berber gel beraber bir berber dükkânı açalım demiş.','Kartal kalkar dal sarkar, dal sarkar kartal kalkar.','Bu yoğurdu sarımsaklasak da mı saklasak, sarımsaklamasak da mı saklasak?','Dağdan kara kartal kalkmış, kara kartal kalkınca dal sarkmış.'];
+const GOREV=[
+['yasar','Yaşar Kemal gibi bir doğa betimlemesi yaz: bir ovaya yağmurun gelişini anlat.'],
+['kafka','Kafka gibi bir sabah sahnesi yaz: sıradan bir gün, tek bir absürt ayrıntı.'],
+['tanpinar','Tanpınar gibi bir hatırayı yaz: bir koku ya da bir ses seni geçmişe götürsün.'],
+['dosto','Dostoyevski gibi bir iç hesaplaşma yaz: yapmaman gereken bir şeyi yapmadan önceki gece.'],
+['hugo','Hugo gibi bir mekânı anlat: bir binayı ya da sokağı tarihiyle birlikte, coşkuyla.'],
+['pamuk','Pamuk gibi okura seslen: bir nesnenin sana neler hatırlattığını anlat.'],
+['kafka','Kafka gibi bir resmî yazışma yaz: hiç bitmeyen bir izin başvurusu.'],
+['yasar','Yaşar Kemal gibi bir efsane uydur: köyünüzün dağıyla ilgili.'],
+['tanpinar','Tanpınar\'ın ironisiyle yaz: işe yaramayan ama çok önemsenen bir kurum.'],
+['dosto','Dostoyevski gibi ateşli bir diyalog yaz: iki arkadaş adalet üzerine tartışsın.']
+];
+const GL=[
+['Romantizm','18. yüzyıl sonu–19. yüzyılda akıl yerine duyguyu, coşkuyu, doğayı ve bireyi öne çıkaran akım. Örnek: Hugo, Sefiller.'],
+['Realizm (gerçekçilik)','Hayatı olduğu gibi, gözleme dayanarak yansıtmayı amaçlar. Toplumsal koşullar ve sıradan insanlar ön plandadır. Örnek: Yaşar Kemal\'in Çukurova romanlarındaki toplumsal gerçekçilik.'],
+['Postmodernizm','Tek bir doğruya ve kesin anlatıya güvenmeyen; parodi, üstkurmaca, oyun ve metinlerarasılığa yaslanan anlayış. Örnek: Pamuk, Kara Kitap.'],
+['Üstkurmaca','Metnin kendisinin bir kurmaca olduğunu açıkça gösterdiği teknik: yazar okura seslenir, romanın yazılışını anlatır. Örnek: Pamuk\'un okura doğrudan hitapları.'],
+['Çok seslilik (polifoni)','Farklı karakterlerin bağımsız bakış açılarının, yazarın sesine boyun eğmeden yan yana konuşması. Bahtin bu kavramı Dostoyevski için kullandı. Benim Adım Kırmızı\'da her bölümü başka biri anlatır.'],
+['Bilinç akışı','Karakterin düşüncelerinin, çağrışımlarıyla birlikte kesintisiz ve düzensiz biçimde aktarılması. Tanpınar\'ın iç dünyaya dönük uzun cümleleri bu tekniğe yakındır.'],
+['Absürt','Dünyanın anlamsızlığını, mantık dışı olayları olağan bir dille anlatma. Örnek: Dönüşüm\'de Gregor\'un böcek olmasına kimsenin şaşırmaması.'],
+['Kafkaesk','Bürokratik, kâbus gibi, çıkışsız ve anlamsız durumları anlatmak için Kafka\'nın adından türeyen sıfat.'],
+['İroni','Söylenenle kastedilenin zıt olması; alaycı, iğneleyici anlatım. Örnek: Saatleri Ayarlama Enstitüsü.'],
+['Betimleme (tasvir)','Bir yeri, kişiyi ya da durumu okurun gözünde canlandıracak biçimde ayrıntılarla anlatma. Yaşar Kemal\'in doğa betimlemeleri bilinen örneklerdendir.'],
+['Destansı (epik) anlatım','Kahramanlık, olağanüstülük ve halk anlatılarının coşkusunu taşıyan, büyük ölçekli anlatım. Örnek: İnce Memed.'],
+['İç monolog','Karakterin kendi kendine konuşması; düşüncelerin birinci ağızdan aktarılması. Örnek: Yeraltından Notlar.'],
+['Pastiş','Bir yazarın üslubunu saygıyla taklit eden metin. Bu uygulamadaki örnek pasajlar birer pastiştir.'],
+['Metinlerarasılık','Bir metnin başka metinlere gönderme yapması, onları dönüştürmesi. Pamuk\'un romanlarında Doğu klasiklerine göndermeler sık görülür.']
+];
+
+/* ---------- Platform katmanı: Claude içinde Claude'un yetenekleri, kendi sitenizde tarayıcının kendi konuşma/ses özellikleri ve sizin sunucunuz ---------- */
+const IN_CLAUDE=!!window.claude?.use;
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+const pct=(a,p)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(s.length*p))]};
+function parseJSON(t){const s=String(t||'').replace(/```(?:json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw{message:'Yapay zekâ cevabı okunamadı.'};return JSON.parse(s.slice(a,b+1))}
+function shrink(blob){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res({media_type:'image/jpeg',data:c.toDataURL('image/jpeg',.88).split(',')[1]})};img.onerror=()=>res(null);img.src=URL.createObjectURL(blob)})}
+/* Kendi sunucunuzdaki /api/claude ucuna bağlanan yapay zekâ (server.mjs) */
+async function apiSample(){const base=window.YAZAR_API||'api/claude';
+ try{const h=await fetch(base.replace(/claude$/,'health'));if(!h.ok)return null}catch(e){return null}
+ const call=async(input,o={})=>{const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+  const images=o.images?(await Promise.all(o.images.map(shrink))).filter(Boolean):[];
+  const r=await fetch(base,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages,images,tier:o.modelTier==='quick'?'quick':'default'}),signal:o.signal});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw{code:r.status===429?'rate_limited':(j.code||'error'),message:j.message||'Sunucu hatası'};
+  o.onText?.({text:j.text,delta:j.text});return{text:j.text,truncated:false}};
+ const f=(i,o)=>call(i,o);f.json=async(i,o)=>parseJSON((await call(i,o)).text);f.limits=async()=>({images:true});return f}
+/* Tarayıcının Türkçe sesleri */
+function trVoices(){try{return speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>/natural|online|neural|premium|enhanced|google/i.test(b.name)-/natural|online|neural|premium|enhanced|google/i.test(a.name))}catch(e){return[]}}
+function webTts(){if(!('speechSynthesis' in window))return null;const S=speechSynthesis;let st=null;try{S.getVoices()}catch(e){}
+ const VI={buttery:0,airy:1,glassy:2,rounded:3};
+ function utter(text,o={}){return new Promise((res,rej)=>{const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';const vs=trVoices();
+  const v=o.webVoice||(vs.length?vs[(VI[o.voice]||0)%vs.length]:null);if(v)u.voice=v;u.rate=Math.min(2,Math.max(.5,o.rate||1));u.pitch=Math.min(2,Math.max(0,o.pitch??1));u.volume=o.volume??1;
+  u.onend=()=>res();u.onerror=e=>/interrupted|canceled/.test(e.error)?rej({code:'stopped'}):res();S.speak(u)})}
+ return{async speak(x,o={}){S.cancel();const lines=Array.isArray(x)?x:[{text:x}];st?.({state:'speaking'});try{for(const l of lines)await utter(l.text,{...o,...l})}finally{st?.({state:'idle',reason:'completed'})}},
+  stop(){S.cancel()},pause(){S.pause()},resume(){S.resume()},onState(f){st=f},utter,web:true}}
+/* Tarayıcının Türkçe konuşma tanıması (Chrome, Edge, Android, iOS Safari) */
+function webDict(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;let P,F,S,rec=null,want=false,rej=null;
+ const api={onPartial:f=>P=f,onFinal:f=>F=f,onState:f=>S=f,results:[],web:true,
+  start(){api.results=[];want=true;rec=new R();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;
+   rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const alts=[...r].map(a=>a.transcript.trim());api.results.push({text:alts[0],conf:r[0].confidence,alts});F?.({text:alts[0]})}else interim+=r[0].transcript}P?.({text:interim.trim()})};
+   rec.onerror=e=>{const c=/not-allowed|service-not-allowed/.test(e.error)?'not_granted':e.error==='audio-capture'?'no_mic':e.error==='network'?'network':null;
+    if(c){want=false;rej?.({code:c})}};
+   rec.onend=()=>{if(want){try{rec.start();return}catch(e){}}P?.({text:''});S?.({state:'idle',reason:'stopped'})};
+   return new Promise((res,rj)=>{rej=rj;rec.onstart=()=>{rej=null;S?.({state:'listening'});res()};try{rec.start()}catch(e){rj(e)}})},
+  async stop(){want=false;try{rec?.stop()}catch(e){}}};
+ return api}
+/* Mikrofon izni: önce tek bir izin penceresi açılır, sonra tanıma başlar */
+let micOk=false;
+async function micIzin(){if(micOk||IN_CLAUDE)return;if(!window.isSecureContext)throw{code:'http'};if(!navigator.mediaDevices?.getUserMedia)return;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());micOk=true}
+ catch(e){throw{code:/NotAllowed|Security|Permission/.test(e?.name)?'not_granted':/NotFound|Overconstrained/.test(e?.name)?'no_mic':/NotReadable|Abort/.test(e?.name)?'mic_busy':'other'}}}
+async function dictStart(){await micIzin();return dict.start()}
+async function micMsg(e){const c=e?.code;
+ if(c==='not_granted'){let st='';try{st=(await navigator.permissions.query({name:'microphone'})).state}catch(x){}
+  if(st==='denied')return'Mikrofon bu site için engellenmiş. Adres çubuğundaki kilit (⋮ → ⓘ) simgesine dokunun → İzinler → Mikrofon → İzin ver, sonra sayfayı yenileyin.';
+  return'Telefon izin penceresini açamadı. Ekranda başka bir uygulamanın balonu ya da yüzen penceresi varsa (Messenger sohbet balonu, ekran filtresi / mavi ışık filtresi, ekran kaydedici, küçük video penceresi) kapatın; hızlı ayarlarda “Mikrofon erişimi” açık olsun. Sonra mikrofona yeniden dokunup “İzin ver”i seçin.'}
+ if(c==='no_mic')return'Mikrofona ulaşılamadı. Hızlı ayarlardaki “Mikrofon erişimi” düğmesinin açık olduğundan emin olun, sonra tekrar deneyin.';
+ if(c==='mic_busy')return'Mikrofonu şu an başka bir uygulama kullanıyor (arama, ses kaydı, sesli asistan). Onu kapatıp tekrar deneyin.';
+ if(c==='network')return'Konuşma tanıma internet bağlantısı istiyor. Bağlantınızı kontrol edip tekrar deneyin.';
+ if(c==='http')return'Mikrofon yalnızca https:// ile açılan sayfalarda çalışır. Sayfayı https adresinden açın.';
+ return'Mikrofon başlamadı, tekrar dokunun.'}
+/* Ses kaydı + akustik ölçüm (yalnızca kendi sitenizde; Claude içinde mikrofon kapalıdır) */
+function pitchOf(b,sr){const n=b.length,minL=Math.floor(sr/420),maxL=Math.floor(sr/70);let e0=0;for(let i=0;i<n;i+=2)e0+=b[i]*b[i];if(!e0)return 0;let best=0,bl=0;
+ for(let l=minL;l<=maxL;l++){let c=0;for(let i=0;i<n-l;i+=2)c+=b[i]*b[i+l];c/=e0;if(c>best){best=c;bl=l}}return best>.55?sr/bl:0}
+async function recStart(){if(!navigator.mediaDevices?.getUserMedia)return null;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),ac=new(window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(st),an=ac.createAnalyser();
+  an.fftSize=2048;src.connect(an);const buf=new Float32Array(an.fftSize),fr=[],t0=performance.now();
+  const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;const rms=Math.sqrt(s/buf.length);fr.push({t:(performance.now()-t0)/1000,rms,f0:rms>.008?pitchOf(buf,ac.sampleRate):0})},40);
+  let ch=[],mr=null;try{mr=new MediaRecorder(st);mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.start()}catch(e){}
+  return{async stop(){clearInterval(iv);let url=null;if(mr&&mr.state!=='inactive'){await new Promise(r=>{mr.onstop=r;mr.stop()});if(ch.length)url=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'}))}st.getTracks().forEach(t=>t.stop());try{ac.close()}catch(e){}return{fr,url}}}}
+ catch(e){return null}}
+function akustik(fr,kelSay){if(fr.length<25)return null;const floor=pct(fr.map(f=>f.rms),.2),th=Math.max(.012,floor*2.5),sp=fr.map(f=>f.rms>th);
+ const fi=sp.indexOf(true),la=sp.lastIndexOf(true);if(fi<0||la-fi<10)return null;
+ const pauses=[],segs=[];let cur=0,seg=[fi];for(let i=fi;i<=la;i++){if(sp[i]){if(cur>=.3){pauses.push(cur);seg.push(i-Math.round(cur/.04)-1);segs.push(seg);seg=[i]}cur=0}else cur+=.04}seg.push(la);segs.push(seg);
+ const dur=fr[la].t-fr[fi].t,talk=sp.slice(fi,la+1).filter(Boolean).length*.04;
+ const f0=[];for(let i=fi;i<=la;i++)if(sp[i]&&fr[i].f0)f0.push(fr[i].f0);const med=median(f0)||1,stn=h=>12*Math.log2(h/med);
+ const semis=f0.map(stn),range=pct(semis,.9)-pct(semis,.1);
+ const en=[];for(let i=fi;i<=la;i++)if(sp[i])en.push(fr[i].rms);const mean=en.reduce((a,b)=>a+b,0)/en.length,cv=Math.sqrt(en.reduce((a,b)=>a+(b-mean)**2,0)/en.length)/mean;
+ let dus=0,yuk=0;for(const[a,b]of segs){const v=[];for(let i=a;i<=b;i++)if(sp[i]&&fr[i].f0)v.push(stn(fr[i].f0));if(v.length<8)continue;const k=Math.floor(v.length*.7),bas=median(v.slice(0,k)),son=median(v.slice(k));if(son-bas<-1)dus++;else if(son-bas>1)yuk++}
+ const step=Math.max(1,Math.ceil((la-fi+1)/220)),cont=[];for(let i=fi;i<=la;i+=step){const f=fr[i];cont.push([+(f.t-fr[fi].t).toFixed(2),+(f.rms/(pct(en,.95)||1)).toFixed(2),sp[i]&&f.f0?+stn(f.f0).toFixed(1):null])}
+ return{sure:+dur.toFixed(1),konusma:Math.round(talk/dur*100),wpm:Math.round(kelSay/dur*60),duraklama:pauses.length,uzun:pauses.filter(p=>p>1.2).length,ortDur:pauses.length?+(pauses.reduce((a,b)=>a+b,0)/pauses.length).toFixed(2):0,
+  aralik:+range.toFixed(1),perde:Math.round(med),guc:+cv.toFixed(2),dus,yuk,seg:segs.length,cont}}
+function akYorum(k){if(!k)return[];const o=[];
+ o.push(k.wpm<100?['Hız','Yavaş okuyorsunuz; cümleleri bütün olarak görmeye çalışın.']:k.wpm>175?['Hız','Hızlı okuyorsunuz; noktalama işaretlerinde biraz durun.']:['Hız','Okuma hızınız dinleyici için rahat.']);
+ o.push(k.aralik<3.5?['Tonlama','Sesiniz tekdüze. Önemli kelimelerde sesinizi yükseltip alçaltın.']:k.aralik>11?['Tonlama','Ses perdeniz çok dalgalı; vurguyu yalnızca önemli kelimelere verin.']:['Tonlama','Tonlamanız canlı ve doğal.']);
+ o.push(k.uzun>1?['Akıcılık',`${k.uzun} yerde 1,2 saniyeden uzun durdunuz; buralarda takılmış olabilirsiniz.`]:k.duraklama<Math.max(1,k.seg/3)&&k.sure>8?['Duraklama','Neredeyse hiç durmadan okudunuz; virgül ve noktalarda kısa duraklar verin.']:['Duraklama','Duraklamalarınız yerinde.']);
+ if(k.dus+k.yuk>1)o.push(k.dus>=k.yuk?['Cümle sonları','Cümle sonlarında sesiniz doğru biçimde alçalıyor.']:['Cümle sonları','Cümle sonlarında sesiniz yükseliyor; düz cümlelerin sonunda sesi alçaltın, yükselişi soru cümlelerine saklayın.']);
+ if(k.guc>.85)o.push(['Ses gücü','Sesinizin gücü çok değişiyor; nefesinizi cümleye yayın.']);
+ return o}
+function konturSvg(c){if(!c?.length)return'';const T=c[c.length-1][0]||1,W=600,H=150,y=s=>75-s*5.5;let area=`M0 ${H}`;c.forEach(([t,e])=>area+=` L${(t/T*W).toFixed(1)} ${(H-e*60).toFixed(1)}`);area+=` L${W} ${H}Z`;
+ const dots=c.filter(p=>p[2]!=null).map(([t,,s])=>`<circle cx="${(t/T*W).toFixed(1)}" cy="${Math.max(4,Math.min(H-4,y(s))).toFixed(1)}" r="2.6" fill="var(--acc)"/>`).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;display:block;background:var(--deep2);border-radius:12px" role="img" aria-label="Ses perdesi ve gücü grafiği"><path d="${area}" fill="var(--kafka)" opacity=".25"/><line x1="0" x2="${W}" y1="75" y2="75" stroke="var(--line)" stroke-dasharray="4 4"/>${dots}</svg><div class="row sp small mute"><span>0 sn</span><span>Turuncu noktalar: ses perdesi (tonlama) · yeşil alan: ses gücü</span><span>${T} sn</span></div>`}
+/* Telaffuz ipuçları: konuşma tanımanın emin olamadığı bölümler */
+function srIpucu(sr,hedefTxt){if(!sr?.length)return{belirsiz:[],kismi:[]};const belirsiz=sr.filter(x=>x.conf>0&&x.conf<.72).map(x=>({text:x.text,conf:Math.round(x.conf*100)}));
+ const top=new Set(kel(sr.map(x=>x.text).join(' '))),alt=new Set(kel(sr.flatMap(x=>x.alts.slice(1)).join(' ')));
+ const kismi=hedefTxt?[...new Set(kel(hedefTxt))].filter(w=>!top.has(w)&&alt.has(w)):[];return{belirsiz,kismi}}
+/* Ortak seslendirme: Claude sesi ya da cihazın Türkçe sesi */
+async function speakLine(text,o={}){if(!tts||!text)return;if(tts.web)return tts.utter(text,o).catch(()=>{});try{await tts.speak(String(text).slice(0,1900),{voice:o.voice,rate:Math.min(1.5,Math.max(.7,o.rate||1)),language:'tr'})}catch(e){if(e?.code==='not_granted')tts=null}}
+
+/* ---------- AI bağlantısı ---------- */
+let sample=null,tts=null,dict=null,imgOK=false,curRec=null,recP=null,lastAk=null,lastAudio=null,lastSR=null;
+const aiNote=$('aiNote');
+(async()=>{try{sample=IN_CLAUDE?await window.claude.use('sample'):await apiSample()}catch(e){}
+ if(sample){try{imgOK=!!(await sample.limits())?.images}catch(e){}}
+ aiNote.textContent=sample?'Analizler yapay zekâ ile yapılır. Avrupalı yazarlarda karşılaştırma Türkçe çevirilere dayanır.':(IN_CLAUDE?'Bu görünümde yapay zekâ yok':'Yapay zekâ sunucusuna bağlanılamadı (server.mjs çalışıyor mu?)')+': üslup tahmini cihaz içi basit ölçümlerle yapılır, yazım denetimi kapalıdır. Konuşma ve tonlama analizi yine çalışır.';
+ renderChatNote();
+})();
+(async()=>{try{tts=IN_CLAUDE?await window.claude.use('tts'):webTts()}catch(e){}if(!tts&&!IN_CLAUDE)tts=webTts()})();
+(async()=>{try{dict=IN_CLAUDE?await window.claude.use('dictation'):webDict()}catch(e){}
+ if(dict){dict.onPartial(({text})=>{if(dTarget!=='oku')return dFill(text);part=text;showSes()});dict.onFinal(({text})=>{if(dTarget!=='oku'){dFinal+=(dFinal?' ':'')+text;return dFill('')}part='';sesBuf+=(sesBuf?' ':'')+text;showSes()});
+  dict.onState(({state,reason})=>{if(dTarget!=='oku')return dState(state,reason);const on=state==='listening';$('mic').classList.toggle('live',on);$('mic').setAttribute('aria-label',on?'Kaydı durdur':'Kaydı başlat');
+   $('micNote').textContent=on?'Dinliyorum… bitince tekrar basın.':'Düğmeye basın ve okumaya başlayın.';if(!on&&t0){sure=(Date.now()-t0)/1000;t0=0;showSure()}if(!on)recEnd()})}
+ else $('micNote').textContent=IN_CLAUDE?'Bu görünümde mikrofon kullanılamıyor (Claude telefon uygulaması). Uygulamayı kendi sitenizde ya da Chrome\'da açın; ya da okuduğunuzu aşağıya yazın.':'Bu tarayıcı Türkçe konuşma tanımayı desteklemiyor. Chrome, Edge ya da Safari\'nin güncel sürümünü deneyin.';
+})();
+const say=w=>speakLine(w,{rate:.9});
+
+/* ---------- Ölçümler ---------- */
+const low=s=>s.toLocaleLowerCase('tr');
+const kel=s=>low(s).match(/[\p{L}’']+/gu)||[];
+const cumle=s=>(s.replace(/\s+/g,' ').match(/[^.!?…]+[.!?…]*["”»']*\s*/g)||[]).map(x=>x.trim()).filter(x=>/\p{L}/u.test(x));
+function olc(t){const w=kel(t),c=cumle(t),lines=t.split(/\n+/).filter(x=>x.trim());
+ const dia=lines.filter(l=>/^\s*[—–-]|["“«]/.test(l)).length;
+ return{kel:w.length,cum:c.length,ort:c.length?+(w.length/c.length).toFixed(1):0,cesit:w.length?Math.round(new Set(w).size/w.length*100):0,diyalog:lines.length?Math.round(dia/lines.length*100):0,ben:w.filter(x=>/^(ben|benim|bana|beni|biz)$/.test(x)).length}}
+const LEX={tanpinar:'zaman saat hatıra hatıramı rüya musiki ses mavi akşam boğaz istanbul geçmiş ruh eşya ışık şarkı hüzün huzur yaz ağaç su',
+ yasar:'dağ ova çukurova toprak ağa köy kartal keklik diken güneş rüzgâr rüzgar at eşkıya ırgat tarla yağmur toz efsane derler kır',
+ pamuk:'okur ben müze renk kırmızı kar kitap hikâye hikaye yazar sokak eşya nesne hüzün kimlik aşk şehir istanbul fotoğraf',
+ dosto:'vicdan tanrı suç günah ruh acı neden düşünce ateş yoksul para bağırdı ölüm evet efendim sinir haklı ah',
+ kafka:'kapı memur mahkeme dava böcek oda müdür kural izin suçlu sabah görevli yasak dosya başvuru yazı kat bekle',
+ hugo:'adalet merhamet sefalet halk yoksul çocuk ekmek devrim katedral tarih büyük kalp sefil paris ey toplum insanlık'};
+function yerel(t){const m=olc(t),w=kel(t),s={};
+ for(const a of A){const L=LEX[a.id].split(' ');s[a.id]=2+w.filter(x=>L.some(l=>x.startsWith(l))).length*3}
+ if(m.ort>18){s.tanpinar+=5;s.hugo+=3}if(m.ort<11){s.kafka+=4}if(m.diyalog>20)s.dosto+=5;if(m.ben>1){s.pamuk+=2;s.dosto+=2}if(/!/.test(t))s.hugo+=2,s.dosto+=2;
+ const top=Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0];
+ return{skorlar:s,yazar:top,ozet:'Cihaz içi kaba tahmin: kelime seçimi ve cümle uzunluğuna bakıldı.',eser:{ad:byId[top].eser[2][1],neden:'Bu yazarın en çok okunan eserlerinden biri.'},
+  gerekce:[`Ortalama cümle ${m.ort} kelime.`,`Kelime çeşitliliği %${m.cesit}.`,`Diyalog oranı %${m.diyalog}.`],
+  cumleler:cumle(t).map(c=>{let b='kafka',bs=-1;for(const a of A){const L=LEX[a.id].split(' '),k=kel(c).filter(x=>L.some(l=>x.startsWith(l))).length;if(k>bs){bs=k;b=a.id}}return{c,y:bs>0?b:top}}),hatalar:[],yerel:true}}
+function norm(sk){const o={};let t=0;for(const a of A){o[a.id]=Math.max(0,+sk?.[a.id]||0);t+=o[a.id]}
+ if(!t)for(const a of A)o[a.id]=100/6;else for(const a of A)o[a.id]=o[a.id]/t*100;
+ const r=Object.fromEntries(A.map(a=>[a.id,Math.round(o[a.id])]));const d=100-Object.values(r).reduce((x,y)=>x+y,0);const top=Object.entries(r).sort((a,b)=>b[1]-a[1])[0][0];r[top]+=d;return r}
+
+/* ---------- Prompt ---------- */
+function prompt({metin,kaynak,hedef,m,gorev,ak,sr}){
+ const prof=A.map(a=>`- ${a.id} = ${a.ad}: ${a.uslup} Eserleri: ${a.eser.map(e=>e[1]).join(', ')}.`).join('\n');
+ let src='';
+ if(kaynak==='ses')src=hedef?`Kullanıcı aşağıdaki HEDEF metni sesli okudu; METİN, konuşma tanıma dökümüdür. HEDEF ile METNİ kelime kelime karşılaştır: atlanan, eklenen, yanlış okunan kelimeleri "okuma" türünde; dökümdeki biçimden çıkarılabilecek olası söyleyiş/telaffuz sorunlarını (ünlü düşmesi, yanlış vurgu ihtimali, ğ/h karışması, yutulan heceler) "telaffuz" türünde listele. Yazım ve noktalama hatası listeleme; döküm makineden geldi. Üslup analizini HEDEF metin üzerinden yap.\nHEDEF: «${hedef}»`:`METİN kullanıcının serbest konuşmasının konuşma tanıma dökümüdür. Yazım ve noktalama hatası listeleme. Dökümde görülen olası telaffuz sorunlarını ve anlatım bozukluklarını "telaffuz" ve "anlatım" türünde listele.`;
+ if(kaynak==='ses'){const ip=srIpucu(sr,hedef);src+=ak?`\nSES ÖLÇÜMLERİ (mikrofon kaydından): süre ${ak.sure} sn, hız ${ak.wpm} kelime/dk, konuşma oranı %${ak.konusma}, ${ak.duraklama} duraklama (${ak.uzun} tanesi 1,2 sn'den uzun, ortalama ${ak.ortDur} sn), ses perdesi aralığı ${ak.aralik} yarım ton (3,5'in altı tekdüze), ortalama perde ${ak.perde} Hz, ses gücü değişkenliği ${ak.guc}, cümle sonlarında ${ak.dus} düşüş / ${ak.yuk} yükseliş.`:'';if(ip.belirsiz.length)src+=`\nKonuşma tanımanın emin olamadığı bölümler (telaffuz belirsiz olabilir): ${ip.belirsiz.map(x=>'«'+x.text+'» %'+x.conf).join('; ')}.`;if(ip.kismi.length)src+=`\nZor anlaşılan hedef kelimeler: ${ip.kismi.join(', ')}.`;src+=`\n"ses_yorumu" alanına bu ölçümlere ve dökümün hedefle farkına dayanarak tonlama, vurgu, duraklama, hız ve telaffuz üzerine somut, cesaretlendirici 3-4 cümle yaz.`}
+ else if(kaynak==='gorsel')src=`METİN bir fotoğraftan okunacak. Önce görseldeki yazıyı aynen (hatalarıyla birlikte) "metin" alanına yaz. Sonra yazım (TDK), noktalama ve anlatım hatalarını listele.`;
+ else src=`Yazım (TDK Yazım Kılavuzu), noktalama ve anlatım bozukluğu hatalarını listele. Bulamazsan boş dizi ver; uydurma.`;
+ return `Sen "Yazar Mıyım?" adlı Türkçe edebiyat eğitim uygulamasının analiz motorusun. Kullanıcının metnini altı yazarın üslubuyla karşılaştırırsın. Dostoyevski, Kafka ve Hugo Türkçe çevirileriyle değerlendirilir.
+YAZARLAR:
+${prof}
+
+${src}
+${gorev?`Kullanıcı şu görev için yazdı: "${gorev}". Görevi ne kadar karşıladığını 0-100 puanla.`:''}
+${metin?`Cihazın ölçtüğü değerler: ortalama cümle ${m.ort} kelime, kelime çeşitliliği %${m.cesit}, diyalog oranı %${m.diyalog}.\nMETİN: «${metin}»`:''}
+
+YALNIZCA şu JSON'u döndür, başka hiçbir şey yazma:
+{"metin":"(yalnızca görselden okunduysa metnin kendisi, yoksa boş)","skorlar":{"tanpinar":0,"yasar":0,"pamuk":0,"dosto":0,"kafka":0,"hugo":0},"yazar":"en yakın yazarın id'si","ozet":"tek cümlelik, sıcak ve öğretici sonuç","eser":{"ad":"o yazarın en yakın eseri","neden":"bu metnin o esere neden benzediği, 1-2 cümle"},"gerekce":["somut ölçütlere dayanan 3-5 madde: cümle uzunluğu, betimleme yoğunluğu, sıfat kullanımı, diyalog, ironi, iç dünya, tema"],"olcutler":{"betimleme":0,"ic_dunya":0,"ironi":0,"destansilik":0,"absurtluk":0,"coskunluk":0},"cumleler":[{"c":"metindeki cümle aynen","y":"yazar id"}],"hatalar":[{"tur":"yazım|noktalama|anlatım|okuma|telaffuz","yanlis":"metindeki hali","dogru":"doğrusu","aciklama":"kısa kural"}],"ses_yorumu":"yalnızca sesli girişte doldur, yoksa boş","oneri":"bu yazara daha da yaklaşmak ya da kendi sesini güçlendirmek için tek öneri","gorev":{"puan":0,"yorum":""}}
+Skorlar toplamı 100 olsun. olcutler 0-10. cumleler metnin tüm cümlelerini sırayla içersin. Kısa metinlerde de mutlaka bir sonuç ver ama emin olmadığını özette belirt.`}
+
+/* ---------- Durum ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode='yazi',gorev=null,last=store.get('uslup_son',null),gecmis=store.get('uslup_gecmis',[]),imgBlob=null,sesBuf='',part='',t0=0,sure=0;
+
+/* ---------- Sekmeler ---------- */
+const ICO={yaz:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>',sonuc:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/>',yazarlar:'<path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a2 2 0 0 0-2 1 2 2 0 0 0-2-1H4z"/><path d="M12 6v14"/>',ogren:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',asistan:'<path d="M5 5h14v10H10l-5 4z"/>',atolye:'<path d="M4 20l9-9"/><path d="M13 5l6 6-4 4-6-6z"/>'};
+const TABS=[['yaz','Yaz'],['sonuc','Sonuç'],['atolye','Atölye'],['yazarlar','Yazarlar'],['ogren','Öğren'],['asistan','Kalem']];
+$('tabs').innerHTML=TABS.map(([h,l])=>`<a href="#${h}" data-h="${h}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICO[h]}</svg>${l}</a>`).join('');
+function route(){const h=(location.hash||'#yaz').slice(1),v=TABS.some(t=>t[0]===h)?h:'yaz';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.h===v));
+ if(v==='ogren')renderProg();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- Yaz ekranı ---------- */
+$('avRow').innerHTML=A.map(a=>`<figure><div class="av" style="background:${col(a.id)}">${avH(a)}</div><figcaption>${a.k.replace('Dostoyevski','Dosto&shy;yevski')}</figcaption></figure>`).join('');
+const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);
+const G=GOREV[doy%GOREV.length];
+$('taskBox').innerHTML=`<div class="row sp"><div><div class="small mute">Günün görevi</div><b>${esc(G[1])}</b></div><button class="btn ghost" id="taskGo">Göreve yaz</button></div>`;
+$('taskGo').onclick=()=>{gorev=G[1];setMode('yazi');$('txt').placeholder=G[1];$('txt').focus();$('taskGo').textContent='Görev açık';};
+function setMode(m){mode=m;for(const k of['yazi','ses','gorsel']){$('p-'+k).hidden=k!==m;$('m-'+k).setAttribute('aria-pressed',k===m)}}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const cnt=()=>$('cnt').textContent=kel($('txt').value).length+' kelime';
+$('txt').addEventListener('input',cnt);
+$('ornek').onclick=()=>{$('txt').value='Sabah uyandığımda odanın duvarları bir karış daralmıştı. Annem kahvaltıda bunu hiç fark etmemiş gibi davrandı, babam ise gazetesinin arkasından, daralan duvarların belediyenin yeni yönetmeliği olduğunu söyledi. itiraz etmek için dilekçe vermek gerekiyormuş ama dilekçe formu da her gün biraz daha küçülüyor du.';cnt()};
+
+/* Ses */
+const HED=[['', 'Serbest konuşma (hedef metin yok)'],...PAS.map((p,i)=>['p'+i,'Pasaj: '+byId[p[0]].k+' tarzı #'+(i%2+1)]),...TEK.map((t,i)=>['t'+i,'Tekerleme: '+t.slice(0,28)+'…'])];
+$('sesHedef').innerHTML=HED.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('sesHedef').value='p8';
+const hedef=()=>{const v=$('sesHedef').value;return v[0]==='p'?PAS[+v.slice(1)][1]:v[0]==='t'?TEK[+v.slice(1)]:''};
+const showHed=()=>{const h=hedef();$('hedefBox').hidden=!h;$('hedefTxt').textContent=h};
+$('sesHedef').onchange=showHed;showHed();
+function showSes(){$('sesTxt').value=sesBuf+(part?(sesBuf?' ':'')+part:'')}
+function showSure(){const w=kel($('sesTxt').value).length;$('sesSure').textContent=sure?`${sure.toFixed(0)} sn · ${Math.round(w/sure*60)} kelime/dk`:''}
+$('mic').onclick=()=>{if(!dict){$('sesTxt').focus();return}
+ if($('mic').classList.contains('live')){dict.stop().catch(()=>{});return}
+ dTarget='oku';sesBuf='';part='';showSes();t0=Date.now();lastAk=null;lastSR=null;if(lastAudio){URL.revokeObjectURL(lastAudio);lastAudio=null}
+ $('micNote').textContent='';
+ dictStart().then(()=>{if(!IN_CLAUDE){recWant=true;recStart().then(r=>{if(!r)return;if(recWant)curRec=r;else r.stop()})}})
+  .catch(async e=>{t0=0;recWant=false;curRec?.stop();curRec=null;$('micNote').textContent=await micMsg(e)+' İsterseniz okuduğunuzu yazarak da deneyebilirsiniz.'})};
+var recWant=false;
+function recEnd(){recWant=false;lastSR=dict?.results?.slice()||null;const r=curRec;curRec=null;if(!r)return;recP=r.stop().then(x=>{lastAudio=x.url;lastAk=akustik(x.fr,kel($('sesTxt').value).length);recP=null;if(lastAk)$('micNote').textContent=`Ses kaydı ölçüldü: ${lastAk.wpm} kelime/dk, ${lastAk.duraklama} duraklama, perde aralığı ${lastAk.aralik} yarım ton. Şimdi analiz edin.`})}
+$('sesTxt').addEventListener('input',()=>{sesBuf=$('sesTxt').value});
+
+/* Görsel */
+$('img').onchange=()=>{const f=$('img').files[0];if(!f)return;imgBlob=f;$('imgPrev').src=URL.createObjectURL(f);$('imgPrev').hidden=false;$('imgName').textContent=f.name;$('go-gorsel').disabled=false};
+
+/* ---------- Analiz ---------- */
+async function analiz(o,btn){
+ const old=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span> İnceleniyor…';
+ const m=olc(o.metin||'');let r;
+ try{
+  if(sample){const opts={modelTier:'default'};if(o.img)opts.images=[o.img];
+   r=await sample.json(prompt({...o,m,gorev}),opts);
+   if(o.kaynak==='gorsel'&&r?.metin)o.metin=r.metin}
+  else{if(o.img)throw{message:'Fotoğraf okumak için yapay zekâ gerekiyor.'};r=yerel(o.kaynak==='ses'&&o.hedef?o.hedef:o.metin)}
+ }catch(e){btn.disabled=false;btn.innerHTML=old;aiNote.textContent='Analiz yapılamadı: '+(e?.code==='rate_limited'?'çok sık istek, biraz bekleyin.':(e?.message||'bilinmeyen hata'));aiNote.scrollIntoView({block:'center'});return}
+ btn.disabled=false;btn.innerHTML=old;
+ r.skorlar=norm(r.skorlar);if(!byId[r.yazar])r.yazar=Object.entries(r.skorlar).sort((a,b)=>b[1]-a[1])[0][0];
+ last={...o,img:undefined,m:olc(o.metin||''),r,gorev,t:Date.now()};gorev=null;$('taskGo').textContent='Göreve yaz';$('txt').placeholder='Bir paragraf yazın: bir sabah, bir sokak, bir hatıra…';
+ store.set('uslup_son',last);
+ gecmis.push({t:last.t,y:r.yazar,p:r.skorlar[r.yazar],h:(r.hatalar||[]).length,k:o.kaynak,w:last.m.kel});gecmis=gecmis.slice(-60);store.set('uslup_gecmis',gecmis);
+ renderRes();location.hash='sonuc'}
+$('go-yazi').onclick=e=>{const t=$('txt').value.trim();if(kel(t).length<8){$('cnt').textContent='En az 8 kelime yazın.';return}analiz({metin:t,kaynak:'yazi'},e.currentTarget)};
+$('go-ses').onclick=async e=>{const b=e.currentTarget,t=$('sesTxt').value.trim();if(kel(t).length<3){$('micNote').textContent='Önce okuyun ya da dökümü yazın.';return}if(recP)await recP;analiz({metin:t,kaynak:'ses',hedef:hedef(),sure,ak:lastAk,sr:lastSR},b)};
+$('go-gorsel').onclick=e=>{if(!imgBlob)return;if(sample&&!imgOK){aiNote.textContent='Bu görünümde yapay zekâ görsel okuyamıyor.';return}analiz({metin:'',kaynak:'gorsel',img:imgBlob},e.currentTarget)};
+
+/* ---------- Sonuç ---------- */
+function radar(sk){const n=A.length,R=92,cx=150,cy=140,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
+ const mx=Math.max(...Object.values(sk),1);let g='';
+ for(const s of[.25,.5,.75,1])g+=`<polygon points="${A.map((_,i)=>pt(i,s).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+ A.forEach((a,i)=>{const[x,y]=pt(i,1),[lx,ly]=pt(i,1.28);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="${col(a.id)}">${a.k}</text><text x="${lx}" y="${ly+15}" text-anchor="middle" font-size="12" fill="var(--mute)">%${sk[a.id]}</text>`});
+ g+=`<polygon points="${A.map((a,i)=>pt(i,sk[a.id]/mx).join(',')).join(' ')}" fill="#ff5a3c33" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ A.forEach((a,i)=>{const[x,y]=pt(i,sk[a.id]/mx);g+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${col(a.id)}"/>`});
+ return `<svg viewBox="0 0 300 290" role="img" aria-label="Altı yazara benzerlik grafiği" style="width:100%;max-width:380px;display:block;margin:auto">${g}</svg>`}
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+function diff(h,s){const a=kel(h),b=kel(s),n=a.length,m=b.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ let i=0,j=0,o=[],miss=0,ext=0;while(i<n||j<m){if(i<n&&j<m&&a[i]===b[j]){o.push(esc(a[i]));i++;j++}else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){o.push(`<span class="p" title="eklendi / farklı okundu">${esc(b[j])}</span>`);j++;ext++}else{o.push(`<span class="x" title="atlandı / farklı okundu">${esc(a[i])}</span>`);i++;miss++}}
+ return{html:o.join(' '),miss,ext,acc:n?Math.round(L[0][0]/n*100):0}}
+function renderRes(){if(!last)return;const{r,m}=last,a=byId[r.yazar],sk=r.skorlar,c=col(a.id);
+ const sorted=[...A].sort((x,y)=>sk[y.id]-sk[x.id]);
+ const O=r.olcutler||{},OL=[['betimleme','Betimleme'],['ic_dunya','İç dünya'],['ironi','İroni'],['destansilik','Destansılık'],['absurtluk','Absürtlük'],['coskunluk','Coşku']].filter(([k])=>O[k]!=null);
+ const H=(r.hatalar||[]).filter(h=>h&&(h.yanlis||h.dogru));
+ let read='';
+ if(last.kaynak==='ses'){const d=last.hedef?diff(last.hedef,last.metin):null;
+  read=`<div class="card"><h3>Okuma raporu</h3><div class="tiles" style="margin:12px 0">
+  ${last.sure?`<div class="tile"><b>${Math.round(m.kel/last.sure*60)}</b>kelime/dakika<div class="small mute">Rahat sesli okuma: 120–160</div></div>`:''}
+  ${d?`<div class="tile"><b>%${d.acc}</b>doğru okunan kelime</div><div class="tile"><b>${d.miss}</b>atlanan ya da farklı okunan</div>`:''}</div>
+  ${d?`<p class="small mute">Hedef metin ve sizin okumanız: <span class="diff"><span class="x">kırmızı</span> atlandı, <span class="p">yeşil</span> farklı ya da fazladan okundu.</span></p><p class="diff" style="line-height:1.9">${d.html}</p>`:''}
+  ${r.ses_yorumu?`<p class="task">${esc(r.ses_yorumu)}</p>`:''}
+  ${last.ak?`<h3 style="margin-top:18px">Ses ve tonlama</h3><div class="tiles" style="margin:12px 0"><div class="tile"><b>${last.ak.aralik}</b>yarım ton perde aralığı</div><div class="tile"><b>${last.ak.duraklama}</b>duraklama${last.ak.uzun?` · ${last.ak.uzun} uzun`:''}</div><div class="tile"><b>%${last.ak.konusma}</b>konuşma / süre</div><div class="tile"><b>${last.ak.perde}</b>Hz ortalama perde</div></div>${konturSvg(last.ak.cont)}<ul style="margin-top:10px">${akYorum(last.ak).map(([k,v])=>`<li><b>${k}:</b> ${esc(v)}</li>`).join('')}</ul>`:''}
+  ${lastAudio&&last.ak?`<p class="small mute" style="margin-top:10px">Kaydınızı dinleyin:</p><audio controls src="${lastAudio}" style="width:100%"></audio>`:''}
+  ${(()=>{const ip=srIpucu(last.sr,last.hedef);return ip.belirsiz.length||ip.kismi.length?`<p style="margin-top:12px"><b>Telaffuz ipuçları:</b> ${ip.kismi.length?'Zor anlaşılan kelimeler: '+ip.kismi.map(w=>`<button class="chip" data-say="${esc(w)}">${esc(w)} ${SPK}</button>`).join(' ')+'. ':''}${ip.belirsiz.length?'Netleştirin: '+ip.belirsiz.map(x=>`«${esc(x.text)}»`).join(', '):''}</p>`:''})()}
+  ${last.ak?'':`<p class="note">${IN_CLAUDE?'Claude içinde mikrofon kaydı alınamadığı için tonlama ve duraklama ölçülemiyor; okuma, konuşma dökümü üzerinden değerlendirildi. Uygulamayı kendi sitenizde açtığınızda ses perdesi, duraklama ve ses gücü de ölçülür.':'Bu okumada ses kaydı alınamadı; yalnızca konuşma dökümü değerlendirildi.'}</p>`}</div>`}
+ const gv=r.gorev&&last.gorev&&r.gorev.puan!=null?`<div class="task"><div class="small mute">Görev: ${esc(last.gorev)}</div><b>${esc(r.gorev.puan)}/100</b> · ${esc(r.gorev.yorum)}</div>`:'';
+ $('res').innerHTML=`
+ <div class="hero" style="background:${c}">
+  <div class="small" style="opacity:.85">${last.kaynak==='ses'?'Sesli okuma':last.kaynak==='gorsel'?'Fotoğraftan':'Yazılı metin'} · ${m.kel} kelime${r.yerel?' · cihaz içi tahmin':''}</div>
+  <div class="big">%${sk[a.id]}</div><h2 style="color:#fff">${esc(a.ad)}</h2>
+  <p>${esc(r.ozet)}</p>
+  <p style="margin-top:12px"><b>En yakın eser: ${esc(r.eser?.ad)}</b><br>${esc(r.eser?.neden)}</p>
+ </div>
+ ${gv}
+ <div class="grid2" style="margin-top:14px">
+  <div class="card">${radar(sk)}</div>
+  <div class="card bars"><h3 style="margin-bottom:8px">Altı yazara benzerlik</h3>${sorted.map(x=>`<div class="b"><span>${x.k}</span><span class="t"><i style="width:${sk[x.id]}%;background:${col(x.id)}"></i></span><b>%${sk[x.id]}</b></div>`).join('')}</div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Neden ${esc(a.k)}?</h3>
+  <div class="tiles" style="margin:12px 0"><div class="tile"><b>${m.ort}</b>kelime / cümle</div><div class="tile"><b>%${m.cesit}</b>kelime çeşitliliği</div><div class="tile"><b>%${m.diyalog}</b>diyalog oranı</div>${OL.map(([k,l])=>`<div class="tile"><b>${esc(O[k])}<span class="small mute">/10</span></b>${l}</div>`).join('')}</div>
+  <ul>${(r.gerekce||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ul>${r.oneri?`<p class="task">${esc(r.oneri)}</p>`:''}</div>
+ ${read}
+ <div class="card" style="margin-top:14px"><h3>Cümle cümle</h3><p class="small mute">Her cümle en çok benzediği yazarın rengiyle boyandı. Bir cümleye dokunun, ameliyat masasına gitsin.</p>
+  <div class="row small" style="margin:8px 0">${A.map(x=>`<span class="chip"><i class="dot" style="background:${col(x.id)}"></i>${x.k}</span>`).join('')}</div>
+  <p class="sent">${(r.cumleler||[]).map(s=>{const y=byId[s.y]?s.y:a.id;return`<span style="background:color-mix(in srgb,${col(y)} 22%,transparent);border-bottom:2px solid ${col(y)}" title="${byId[y].k} · ameliyat için dokunun" data-ci="${esc(s.c)}">${esc(s.c)}</span>`}).join(' ')}</p></div>
+ <div class="card" style="margin-top:14px"><h3>${last.kaynak==='ses'?'Okuma ve telaffuz':'Yazım ve noktalama'} <span class="mute">(${H.length})</span></h3>
+  ${r.yerel?'<p class="note">Yazım denetimi yapay zekâ ile çalışır; bu görünümde kapalı.</p>':H.length?H.map(h=>`<div class="err"><div><span class="chip">${esc(h.tur)}</span> <s>${esc(h.yanlis)}</s> → <ins>${esc(h.dogru)}</ins><div class="small mute">${esc(h.aciklama)}</div></div>${(tts||!IN_CLAUDE)&&/okuma|telaffuz/.test(h.tur)?`<button class="icon" data-say="${esc(h.dogru)}" aria-label="Doğrusunu dinle">${SPK}</button>`:'<span></span>'}</div>`).join(''):'<p>Hata bulunmadı. Tebrikler.</p>'}</div>
+ <div class="card" style="margin-top:14px"><h3>Şöyle yazsaydı</h3><p class="small mute">Metninizi seçtiğiniz yazarın üslubuyla yeniden yazalım.</p>
+  <div class="row" style="margin:10px 0"><select id="rwA" style="flex:1 1 180px">${A.map(x=>`<option value="${x.id}"${x.id===a.id?'':''}>${x.ad}</option>`).join('')}</select><button class="btn dark" id="rwGo"${sample?'':' disabled'}>Yeniden yaz</button></div>
+  <div class="side" id="rwOut"></div></div>
+ <h3 style="margin:26px 0 10px">Paylaşım kartı</h3>
+ <div class="row" style="align-items:flex-end"><div class="share" style="background:${c}"><div class="small">Yazar Mıyım?</div><div><div class="big">%${sk[a.id]}</div><h2 style="color:#fff">Ben ${esc(a.k)}'${a.ek}</h2><p class="small" style="opacity:.9">${sorted.slice(1,3).map(x=>`%${sk[x.id]} ${x.k}`).join(' · ')}</p></div><div class="small">En yakın eserim: ${esc(r.eser?.ad)}</div></div>
+ <button class="btn ghost" id="cp">Metni kopyala</button></div>`;
+ document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say||b.textContent));
+ document.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{$('amIn').value=b.dataset.ci;location.hash='atolye';setSub('ameliyat');$('amGo').click()});
+ const rw=$('rwA');rw.value=sorted.find(x=>x.id!==a.id).id;
+ $('rwGo').onclick=async e=>{const b=e.currentTarget,id=rw.value,au=byId[id],src=last.kaynak==='ses'&&last.hedef?last.hedef:last.metin;b.disabled=true;
+  $('rwOut').innerHTML=`<div class="band"><div class="small mute">Sizin metniniz</div></div><div class="band" style="border-top:4px solid ${col(id)}"><div class="small mute">${esc(au.k)} üslubuyla</div><div id="rwT">…</div></div>`;
+  $('rwOut').firstElementChild.append(document.createTextNode(src));
+  try{await sample(`Aşağıdaki Türkçe metni ${au.ad}'ın üslubuyla yeniden yaz (${au.uslup}). İçeriği ve olayları koru, uzunluğu en fazla iki katına çıkar. Yazarın eserlerinden alıntı yapma, özgün bir pastiş yaz. ${['dosto','kafka','hugo'].includes(id)?'Türkçe çevirilerinin diline yakın yaz.':''} Yalnızca yeni metni ver, açıklama ekleme.\n\nMETİN: «${src}»`,{modelTier:'default',onText:({text})=>{$('rwT').textContent=text}})}
+  catch(err){$('rwT').textContent='Yeniden yazılamadı: '+(err?.message||'hata')}b.disabled=false};
+ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(`"Yazar Mıyım?" uygulamasına göre %${sk[a.id]} ${a.k}'${a.ek}! ${sorted.slice(1,3).map(x=>`%${sk[x.id]} ${x.k}`).join(', ')}. En yakın eserim: ${r.eser?.ad}.`);$('cp').textContent='Kopyalandı'}catch(e){$('cp').textContent='Kopyalanamadı'}}}
+renderRes();
+
+/* ---------- Yazarlar ---------- */
+const span=[1800,2026],X=y=>(y-span[0])/(span[1]-span[0])*100,now=new Date().getFullYear();
+$('tl').innerHTML=[...A].sort((a,b)=>a.y[0]-b.y[0]).map(a=>{const e=a.y[1]??now;return`<div class="r"><span>${a.k}</span><span class="t"><i style="left:${X(a.y[0])}%;width:${X(e)-X(a.y[0])}%;background:${col(a.id)}">${a.y[0]}–${a.y[1]??''}</i></span></div>`}).join('');
+$('auList').innerHTML=A.map(a=>`<details class="au" id="au-${a.id}"><summary><div class="av" style="background:${col(a.id)}">${avH(a)}</div><div><h3>${a.ad}</h3><div class="small mute">${a.ulke} · ${a.y[0]}–${a.y[1]??'günümüz'}</div></div></summary>
+ <div class="in"><p>${a.bio}</p><p><b>Üslubu:</b> ${a.uslup}</p><div class="works">${a.eser.map(e=>`<div><b>${e[0]}</b><span><b>${e[1]}</b><br><span class="mute small">${e[2]}</span></span></div>`).join('')}</div>
+ <div class="row">${a.tema.map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" data-ask="${a.id}">Kalem'e ${a.k} hakkında sor</button></div></div></details>`).join('');
+document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{location.hash='asistan';ask(`${byId[b.dataset.ask].ad} hakkında bir lise öğrencisinin bilmesi gereken en önemli beş şey nedir?`)});
+$('credits').innerHTML=A.map(a=>a.kaynak?`<li><b>${a.k}:</b> ${esc(a.kaynak[0])} · ${a.kaynak[3]?`<a href="${a.kaynak[3]}">${esc(a.kaynak[1])}</a>`:esc(a.kaynak[1])} · <a href="${a.kaynak[2]}">Wikimedia Commons</a></li>`:`<li><b>${a.k}:</b> Serbest lisanslı bir fotoğrafı bulunamadı; baş harfleri gösteriliyor. Lisanslı bir fotoğraf eklenebilir.</li>`).join('');
+/* Tema haritası */
+const TEM=[...new Set(A.flatMap(a=>a.tema))];
+let hl=null;
+function drawMap(){const rh=34,H=Math.max(A.length,TEM.length)*rh+20,W=360,ay=i=>20+i*(H-40)/(A.length-1),ty=i=>20+i*(H-40)/(TEM.length-1);let g='';
+ A.forEach((a,i)=>a.tema.forEach(t=>{const j=TEM.indexOf(t),on=!hl||hl===a.id;g+=`<path d="M118 ${ay(i)} C190 ${ay(i)} 170 ${ty(j)} 236 ${ty(j)}" fill="none" stroke="${col(a.id)}" stroke-width="${on&&hl?3:1.6}" opacity="${on?.9:.12}"/>`}));
+ A.forEach((a,i)=>g+=`<g data-a="${a.id}" style="cursor:pointer"><circle cx="112" cy="${ay(i)}" r="7" fill="${col(a.id)}"/><text x="100" y="${ay(i)}" text-anchor="end" dominant-baseline="middle" font-size="13" font-weight="${hl===a.id?800:600}">${a.k}</text><rect x="0" y="${ay(i)-14}" width="120" height="28" fill="transparent"/></g>`);
+ TEM.forEach((t,j)=>{const on=!hl||byId[hl].tema.includes(t);g+=`<circle cx="242" cy="${ty(j)}" r="5" fill="var(--ink)" opacity="${on?1:.25}"/><text x="252" y="${ty(j)}" dominant-baseline="middle" font-size="12" opacity="${on?1:.35}">${t}</text>`});
+ const s=$('map');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+ s.querySelectorAll('[data-a]').forEach(n=>n.onclick=()=>{hl=hl===n.dataset.a?null:n.dataset.a;drawMap()})}
+drawMap();
+
+/* ---------- Öğren ---------- */
+let qi=Math.floor(Math.random()*PAS.length),qs=store.get('uslup_quiz',{d:0,ok:0});
+function quiz(){const[p,t]=PAS[qi];$('quiz').innerHTML=`<div class="small mute">Bu pasaj kimin üslubunda? (Uygulama için yazılmış taklit pasaj) · Skor ${qs.ok}/${qs.d}</div><blockquote style="margin-top:10px">${esc(t)}</blockquote><div class="q-opts">${A.map(a=>`<button data-q="${a.id}"><i class="dot" style="background:${col(a.id)}"></i>${a.k}</button>`).join('')}</div><p id="qr" class="small" aria-live="polite"></p>`;
+ $('quiz').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if($('quiz').dataset.done)return;$('quiz').dataset.done=1;const ok=b.dataset.q===p;qs.d++;if(ok)qs.ok++;store.set('uslup_quiz',qs);
+  b.classList.add(ok?'ok':'no');$('quiz').querySelector(`[data-q="${p}"]`).classList.add('ok');
+  $('qr').innerHTML=`${ok?'<b>Doğru!</b>':'<b>Bu kez değil.</b> Cevap: '+byId[p].k+'.'} ${esc(byId[p].uslup)} <br><button class="btn dark" id="qn" style="margin-top:10px">Sıradaki pasaj</button>`;
+  $('qn').onclick=()=>{qi=(qi+1+Math.floor(Math.random()*(PAS.length-1)))%PAS.length;delete $('quiz').dataset.done;quiz()};renderProg()})}
+quiz();
+function renderProg(){const n=gecmis.length,ys=new Set(gecmis.map(g=>g.y)),B=[['İlk adım',n>=1],['10 metin',n>=10],['Altı kalem: altı yazarı da yakaladın',ys.size>=6],['Sesli okuyucu',gecmis.some(g=>g.k==='ses')],['Fotoğrafçı',gecmis.some(g=>g.k==='gorsel')],['Hatasız metin',gecmis.some(g=>g.h===0&&g.k!=='ses')],['Edebiyat dedektifi: 10 doğru tahmin',qs.ok>=10]];
+ $('badges').innerHTML=B.map(([l,on])=>`<span class="badge${on?' on':''}">${l}</span>`).join('');
+ $('hist').innerHTML=n?`<p class="small mute">Son analizler · hata sayısı zamanla düşüyor mu?</p>`+gecmis.slice(-8).reverse().map(g=>`<div class="h"><span class="small mute">${new Date(g.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</span><span class="bars"><span class="t" style="display:block"><i style="width:${g.p}%;background:${col(g.y)}"></i></span><span class="small">%${g.p} ${byId[g.y]?.k||''}</span></span><span class="chip">${g.h} hata</span></div>`).join(''):'<p class="mute small">Henüz analiz yok. İlk metninizi yazın.</p>'}
+$('tek').innerHTML=TEK.map((t,i)=>`<div class="err"><div>${esc(t)}</div><div class="row"><button class="icon" data-tk="${i}" aria-label="Dinle"${tts?'':' hidden'}>${SPK}</button><a class="btn ghost" href="#yaz" data-tr="${i}">Oku</a></div></div>`).join('');
+$('tek').querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>say(TEK[+b.dataset.tk]));
+$('tek').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{$('sesHedef').value='t'+b.dataset.tr;showHed();setMode('ses')});
+setTimeout(()=>{if(tts||!IN_CLAUDE)$('tek').querySelectorAll('[data-tk]').forEach(b=>b.hidden=false)},3000);
+function gl(){const q=low($('glq').value.trim());$('gl').innerHTML=GL.filter(([t,d])=>!q||low(t+d).includes(q)).map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')||'<dd class="mute">Bulunamadı. Kalem\'e sorabilirsiniz.</dd>'}
+$('glq').addEventListener('input',gl);gl();
+
+/* ---------- Asistan ---------- */
+const SYS=`Sen "Kalem"sin: Türkçe edebiyat eğitim uygulaması "Yazar Mıyım?"ın asistanı. Uygulama altı yazara odaklanır: Ahmet Hamdi Tanpınar, Yaşar Kemal, Orhan Pamuk, Fyodor Dostoyevski, Franz Kafka, Victor Hugo; ama her edebiyat sorusunu cevaplarsın. Kurallar: Türkçe, sıcak ve öğretici yaz; lise ve üniversite öğrencisine uygun, gereksiz uzatmadan (genelde 120-250 kelime). Tarih, eser adı ve olaylarda emin değilsen bunu söyle, uydurma. Telifli eserlerden en fazla bir-iki cümlelik alıntı yap ve kaynağını belirt; uzun pasaj aktarma. Ödevi öğrencinin yerine baştan sona yazma; yol göster, örnek ver. Markdown başlıkları kullanma, düz metin ve gerektiğinde kısa maddeler kullan.`;
+let chat=[];
+const SUG=['Kafkaesk ne demek?','Huzur ile Masumiyet Müzesi\'ni karşılaştır','Çok seslilik nedir, Dostoyevski ve Pamuk\'ta nasıl görülür?','İnce Memed\'i 5 cümlede özetle','Romantizm ile realizm farkı','Sefiller\'i okumaya nereden başlamalıyım?'];
+$('sugs').innerHTML=SUG.map(s=>`<button>${esc(s)}</button>`).join('');
+$('sugs').querySelectorAll('button').forEach(b=>b.onclick=()=>ask(b.textContent));
+function renderChatNote(){if(!sample&&!chat.length)$('chat').innerHTML='<p class="note">Kalem yapay zekâ ile çalışır ve bu görünümde kullanılamıyor.</p>';else if(!chat.length)$('chat').innerHTML='<div class="msg a">Merhaba, ben Kalem. Bir yazarı, eseri ya da edebi bir terimi sorabilirsin. Bir paragrafını yapıştırırsan nasıl geliştirebileceğini de konuşabiliriz.</div>'}
+function bubble(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'u':'a');d.textContent=text;$('chat').append(d);return d}
+let busy=false;
+async function ask(q){q=q.trim();if(!q||busy)return;if(!sample){renderChatNote();return}
+ busy=true;$('chatGo').disabled=true;bubble('user',q);chat.push({role:'user',content:q});const d=bubble('assistant','Düşünüyorum…');d.scrollIntoView({block:'end',behavior:'smooth'});
+ const msgs=chat.slice(-15);if(msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:SYS+'\n\nKullanıcı: '+msgs[0].content};
+ try{const r=await sample(msgs,{cache:false,modelTier:'default',onText:({text})=>{d.textContent=text.replace(/\*\*/g,'')}});
+  const t=(r.text||'').replace(/\*\*/g,'');d.textContent=t;chat.push({role:'assistant',content:t});speakOut(t)}
+ catch(e){d.textContent=e?.code==='rate_limited'?'Biraz yoğunum, birazdan tekrar dener misin?':'Cevap veremedim: '+(e?.message||'hata');chat.pop()}
+ busy=false;$('chatGo').disabled=false}
+$('chatF').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value;$('chatIn').value='';ask(v)};
+renderChatNote();
+
+/* ---------- Gölge yazar ---------- */
+$('gA').innerHTML=A.map(a=>`<option value="${a.id}">${a.ad}</option>`).join('');
+$('gA').value='tanpinar';
+let gTimer=null,gCtl=null,gSug='';
+const gHide=()=>{$('ghost').hidden=true;gSug=''};
+async function ghost(){const t=$('txt').value;
+ if(!sample){$('ghost').hidden=false;$('gWho').textContent='Gölge yazar yapay zekâ ile çalışır; bu görünümde kapalı.';$('gT').textContent='';return}
+ if(kel(t).length<4){$('ghost').hidden=false;$('gWho').textContent='Birkaç kelime yazın, gölge yazar devamını fısıldasın.';$('gT').textContent='';return}
+ gCtl?.abort();gCtl=new AbortController();const a=byId[$('gA').value];
+ $('ghost').hidden=false;$('gWho').textContent=a.k+' şöyle sürdürürdü:';$('gT').textContent='…';
+ try{const r=await sample(`Bir yazma uygulamasında "gölge yazar"sın. Kullanıcının metnini ${a.ad}'ın üslubuyla (${a.uslup}) sürdür. Kurallar: yalnızca devamı yaz, en fazla 20 kelime, kullanıcının cümlesi yarımsa onu tamamla, tamamsa bir sonraki cümleyi başlat. Yazarın eserlerinden alıntı yapma. Tırnak, açıklama ya da başka hiçbir şey ekleme.\n\nMETİN: «${t.slice(-700)}»`,{modelTier:'quick',signal:gCtl.signal});
+  gSug=(r.text||'').trim().replace(/^[«"“]+|[»"”]+$/g,'');$('gT').textContent=gSug||'Bir öneri bulamadım.'}
+ catch(e){if(e?.name==='AbortError'||e?.code==='aborted')return;$('gT').textContent=e?.code==='rate_limited'?'Biraz yavaşlayalım, birazdan tekrar dener.':'Öneri alınamadı.'}}
+function gAccept(){if(!gSug)return;const t=$('txt').value;$('txt').value=t+(/\s$/.test(t)||!t?'':' ')+gSug+' ';gHide();cnt();$('txt').focus();$('txt').dispatchEvent(new Event('input',{bubbles:true}))}
+$('gOn').onchange=()=>{if($('gOn').checked)ghost();else{gCtl?.abort();gHide()}};
+$('gA').onchange=()=>{if($('gOn').checked)ghost()};
+$('gYes').onclick=gAccept;$('gNo').onclick=ghost;
+$('txt').addEventListener('input',e=>{if(!e.isTrusted)return;clearTimeout(gTimer);if(!$('gOn').checked)return;gHide();gTimer=setTimeout(ghost,1600)});
+$('txt').addEventListener('keydown',e=>{if(e.key==='Tab'&&gSug&&!$('ghost').hidden){e.preventDefault();gAccept()}});
+
+/* ---------- Atölye alt sekmeleri ---------- */
+function setSub(k){for(const b of document.querySelectorAll('#v-atolye .seg button[data-s]')){const on=b.dataset.s===k;b.setAttribute('aria-pressed',on);$('s-'+b.dataset.s).hidden=!on}if(k==='mektup')renderMk()}
+document.querySelectorAll('#v-atolye .seg button[data-s]').forEach(b=>b.onclick=()=>setSub(b.dataset.s));
+const needAI=el=>{if(sample)return false;el.innerHTML='<p class="note">Bu özellik yapay zekâ ile çalışır ve bu görünümde kullanılamıyor.</p>';return true};
+const busyBtn=(b,on,txt)=>{if(on){b.dataset.o=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spin"></span> '+txt}else{b.disabled=false;b.innerHTML=b.dataset.o||b.innerHTML}};
+
+/* ---------- Cümle ameliyatı ---------- */
+const ROL={'özne':'#2f6fdb','yüklem':'#e0263f','nesne':'#e08a1e','dolaylı tümleç':'#7b5cd6','zarf tümleci':'#2a9d8f','edat tümleci':'#2a9d8f','sıfat':'#b5179e','imge':'#ff5a3c','bağlaç':'#8a8aa0','ünlem':'#8a8aa0','cümle dışı unsur':'#8a8aa0','yan cümle':'#5d5878'};
+const rc=r=>ROL[low(String(r||'')).trim()]||'#8a8aa0';
+$('amGo').onclick=async e=>{const c=$('amIn').value.trim(),out=$('amOut');if(needAI(out))return;if(kel(c).length<2){out.innerHTML='<p class="note">Bir cümle yazın.</p>';return}
+ const b=e.currentTarget;busyBtn(b,true,'Ameliyatta…');
+ try{const r=await sample.json(`Sen bir Türkçe dil bilgisi ve edebiyat öğretmenisin. Aşağıdaki cümleyi "ameliyat et": öğelerine ayır (Türkçe dil bilgisi terimleriyle: özne, yüklem, nesne, dolaylı tümleç, zarf tümleci, edat tümleci, cümle dışı unsur), sıfatları ve imgeleri ayrıca işaretle. Cümle türlerini belirle. Varsa söz sanatlarını adlandır. Sonra aynı cümleyi altı yazarın üslubuyla yeniden kur (anlamı koru; alıntı yapma) ve her birinde neyin değiştiğini kısaca söyle.
+YAZARLAR: ${A.map(a=>a.id+' = '+a.ad).join('; ')}
+CÜMLE: «${c}»
+YALNIZCA JSON döndür:
+{"parcalar":[{"p":"cümledeki parça aynen, sırayla","rol":"özne|yüklem|nesne|dolaylı tümleç|zarf tümleci|edat tümleci|cümle dışı unsur|sıfat|imge","not":"kısa açıklama"}],"tur":{"yuklem":"isim|fiil","yapi":"basit|birleşik|sıralı|bağlı","anlam":"olumlu|olumsuz|soru|ünlem","dizilis":"kurallı|devrik|eksiltili"},"sanatlar":[{"ad":"benzetme","aciklama":"nerede"}],"yorum":"cümlenin gücü ve zayıflığı, 1-2 cümle","yazarlar":[{"id":"tanpinar","c":"yeniden kurulmuş cümle","not":"ne değişti"}]}
+parcalar birleşince cümleyi baştan sona kapsasın; sıfat ve imgeleri ait oldukları öğenin içinden ayrı parça olarak verme, öğenin "not" alanında belirt; ama bir sıfat tamlaması tek başına çok çarpıcıysa rolü "imge" olabilir.`,{modelTier:'default'});
+  const T=r.tur||{};
+  out.innerHTML=`<div class="card"><h3>Öğeler</h3><div class="parts">${(r.parcalar||[]).map(x=>`<span class="part" style="border-color:${rc(x.rol)};background:color-mix(in srgb,${rc(x.rol)} 12%,transparent)"><b>${esc(x.p)}</b><small>${esc(x.rol)}</small></span>`).join('')}</div>
+  <ul class="small">${(r.parcalar||[]).filter(x=>x.not).map(x=>`<li><b>${esc(x.p)}</b>: ${esc(x.not)}</li>`).join('')}</ul>
+  <div class="tiles" style="margin:12px 0">${[['Yüklemine göre',T.yuklem],['Yapısına göre',T.yapi],['Anlamına göre',T.anlam],['Dizilişine göre',T.dizilis]].filter(x=>x[1]).map(([l,v])=>`<div class="tile"><span class="small mute">${l}</span><b style="font-size:22px">${esc(v)}</b></div>`).join('')}</div>
+  ${(r.sanatlar||[]).length?`<p><b>Söz sanatları:</b> ${r.sanatlar.map(x=>`<span class="chip">${esc(x.ad)}</span> <span class="small mute">${esc(x.aciklama)}</span>`).join(' ')}</p>`:''}
+  <p class="task">${esc(r.yorum)}</p></div>
+  <div class="card" style="margin-top:14px"><h3>Altı kalemden aynı cümle</h3>${(r.yazarlar||[]).filter(x=>byId[x.id]).map(x=>`<div class="ver" style="border-color:${col(x.id)}"><div class="small" style="color:${col(x.id)};font-weight:700">${byId[x.id].k}</div><div>${esc(x.c)}</div><div class="small mute">${esc(x.not)}</div></div>`).join('')}</div>`}
+ catch(err){out.innerHTML=`<p class="note">Ameliyat yapılamadı: ${esc(err?.message||'hata')}</p>`}
+ busyBtn(b,false)};
+
+/* ---------- Sahne ---------- */
+const SRC=[['son','Son analiz ettiğim metin'],...PAS.map((p,i)=>['p'+i,byId[p[0]].k+' tarzı pasaj #'+(i%2+1)]),['ozel','Kendi metnim']];
+$('scSrc').innerHTML=SRC.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+$('scSrc').value=last?'son':'p6';
+$('scSrc').onchange=()=>{$('scTxt').parentElement.hidden=$('scSrc').value!=='ozel'};
+const scText=()=>{const v=$('scSrc').value;return v==='son'?(last?.kaynak==='ses'&&last?.hedef?last.hedef:last?.metin||''):v==='ozel'?$('scTxt').value.trim():PAS[+v.slice(1)][1]};
+const SKY={dawn:['#f6a27c','#fbe0c4'],day:['#6fbdf0','#dff1fd'],dusk:['#3b2a6b','#f08a5d'],night:['#070b26','#28305e']};
+const hex=(c,d)=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:d;
+function scene(sc){const z=SKY[sc.zaman]?sc.zaman:'day',[s1,s2]=SKY[z],night=z==='night',win=night?'#ffd76a':'#cfe6f5';let g=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><rect width="360" height="220" fill="url(#sky)"/>`;
+ if(night){for(let i=0;i<40;i++)g+=`<circle cx="${(i*83)%360}" cy="${(i*37)%110}" r="${i%3?0.8:1.4}" fill="#fff" opacity=".8"/>`;g+='<circle cx="300" cy="38" r="14" fill="#f4f1d0"/><circle cx="306" cy="34" r="13" fill="#070b26"/>'}
+ else g+=`<circle cx="${z==='day'?290:60}" cy="${z==='day'?40:120}" r="${z==='day'?18:24}" fill="${z==='day'?'#fff3b0':'#ffb36b'}"/>`;
+ const M=sc.mekan;
+ if(M==='sea'){g+=`<rect y="140" width="360" height="80" fill="${night?'#0c2340':'#2f6fa8'}"/>`;for(let i=0;i<4;i++)g+=`<path class="wave" d="M-60 ${152+i*16} q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#ffffff55" stroke-width="2"/>`;g+='<path d="M40 148 h50 l-8 10 h-34z" fill="#5a3a22"/><path d="M64 148 v-30 l18 26z" fill="#eee"/><path d="M0 140 L30 128 L60 140z M250 140 l40 -22 l30 22z" fill="#00000033"/>'}
+ else if(M==='mountain'){g+=`<path d="M-10 170 L70 60 L130 130 L190 50 L280 150 L330 90 L380 170z" fill="${night?'#1c2140':'#5b6b7a'}"/><path d="M70 60 l14 20 l-10 -4 l-10 8 l-6 -6z M190 50 l16 22 l-12 -4 l-8 8 l-8 -8z" fill="#fff"/><rect y="168" width="360" height="52" fill="${night?'#20301f':'#7a8a3c'}"/>`}
+ else if(M==='plain'){g+=`<path d="M0 150 q90 -30 180 -6 t180 -10 V220 H0z" fill="${night?'#3a3420':'#b9a04a'}"/><rect y="168" width="360" height="52" fill="${night?'#4a3f22':'#d9b25a'}"/>`;for(let i=0;i<9;i++)g+=`<path d="M${15+i*40} 190 l6 -12 l3 8 l5 -10 l2 14z" fill="${night?'#22301a':'#5c6b2a'}"/>`}
+ else if(M==='city'){g+=`<rect y="168" width="360" height="52" fill="${night?'#1a1a2e':'#6c6f7d'}"/>`;g+=`<path d="M120 168 v-40 a40 40 0 0 1 80 0 v40z" fill="${night?'#24203f':'#4b4f6a'}"/><rect x="108" y="70" width="5" height="98" fill="${night?'#24203f':'#4b4f6a'}"/><rect x="207" y="70" width="5" height="98" fill="${night?'#24203f':'#4b4f6a'}"/><path d="M106 72 l4.5 -14 l4.5 14z M205 72 l4.5 -14 l4.5 14z" fill="${night?'#24203f':'#4b4f6a'}"/>`;[[0,60,90],[62,40,70],[230,50,100],[282,34,60],[318,42,84]].forEach(([x,w,h])=>{g+=`<rect x="${x}" y="${168-h}" width="${w}" height="${h}" fill="${night?'#1c1934':'#3c3f58'}"/>`;for(let yy=168-h+10;yy<160;yy+=14)for(let xx=x+6;xx<x+w-6;xx+=12)g+=`<rect x="${xx}" y="${yy}" width="5" height="7" fill="${win}" opacity="${night&&(xx+yy)%3?0.9:0.35}"/>`})}
+ else if(M==='room'||M==='office'){const wall=M==='office'?(night?'#2d3530':'#b9c2b0'):(night?'#3a2f2a':'#c9b79c');g+=`<rect width="360" height="220" fill="${wall}"/><rect x="240" y="30" width="80" height="70" fill="url(#sky)" stroke="#4a3a2a" stroke-width="5"/><path d="M280 30 v70 M240 65 h80" stroke="#4a3a2a" stroke-width="3"/><rect y="168" width="360" height="52" fill="${night?'#2a1f18':'#7a5c3e'}"/>`;
+  if(M==='office'){g+='<circle cx="60" cy="58" r="20" fill="#f5f5f0" stroke="#333" stroke-width="3"/><path d="M60 58 v-13 M60 58 l9 5" stroke="#333" stroke-width="2.5"/>';for(let i=0;i<3;i++)g+=`<rect x="${20+i*30}" y="110" width="24" height="58" fill="#6b6f63"/><path d="M24 ${124} h16 M24 ${142} h16" transform="translate(${i*30},0)" stroke="#444"/>`;g+='<rect x="140" y="142" width="80" height="6" fill="#5a4632"/><rect x="146" y="148" width="5" height="20" fill="#5a4632"/><rect x="209" y="148" width="5" height="20" fill="#5a4632"/><path d="M150 142 v-14 h22 v14 M178 142 v-10 h22 v10" fill="#f2efe4" stroke="#999"/>'}
+  else g+='<rect x="30" y="70" width="44" height="98" fill="#5a3a22"/><circle cx="66" cy="122" r="3" fill="#d8b46a"/><rect x="140" y="138" width="90" height="6" fill="#5a3a22"/><rect x="146" y="144" width="5" height="24" fill="#5a3a22"/><rect x="219" y="144" width="5" height="24" fill="#5a3a22"/><path d="M180 138 v-12 h8 v12" fill="#f4e7c8"/><circle cx="184" cy="122" r="5" fill="url(#glow)"/>'}
+ else if(M==='street'){g+=`<rect y="168" width="360" height="52" fill="${night?'#2a2a33':'#7d7b78'}"/>`;[[0,70,'#a2564a'],[74,60,'#c58a4a'],[250,56,'#7d6a9e'],[310,50,'#a2564a']].forEach(([x,w,c])=>{g+=`<rect x="${x}" y="80" width="${w}" height="88" fill="${night?'#2a2540':c}"/><path d="M${x-4} 80 l${w/2+4} -26 l${w/2+4} 26z" fill="${night?'#1c1830':'#5a3028'}"/><rect x="${x+12}" y="100" width="12" height="16" fill="${win}" opacity=".8"/><rect x="${x+w-24}" y="100" width="12" height="16" fill="${win}" opacity=".8"/><rect x="${x+w/2-7}" y="140" width="14" height="28" fill="#3a2418"/>`});g+=`<rect x="196" y="90" width="4" height="78" fill="#222"/><rect x="190" y="84" width="16" height="10" fill="#222"/>${night?'<circle cx="198" cy="92" r="30" fill="url(#glow)"/>':''}`}
+ else if(M==='cathedral'){const c=night?'#2b2840':'#b8ad98';g+=`<rect y="168" width="360" height="52" fill="${night?'#25222e':'#8d8d8d'}"/><rect x="100" y="40" width="44" height="128" fill="${c}"/><rect x="216" y="40" width="44" height="128" fill="${c}"/><rect x="144" y="70" width="72" height="98" fill="${c}"/><path d="M144 70 l36 -34 l36 34z" fill="${c}"/><circle cx="180" cy="92" r="17" fill="${night?'#5b4a8a':'#7a5ca8'}" stroke="#e7dcc4" stroke-width="3"/><path d="M180 75 v34 M163 92 h34 M168 80 l24 24 M192 80 l-24 24" stroke="#e7dcc4" stroke-width="1.5"/><path d="M166 168 v-26 a14 14 0 0 1 28 0 v26z" fill="#3a2418"/>`;for(const x of[108,224])for(let y=56;y<150;y+=26)g+=`<path d="M${x+6} ${y+18} v-12 a7 7 0 0 1 14 0 v12z" fill="#3a3545"/>`}
+ else g+=`<rect y="168" width="360" height="52" fill="${night?'#22301a':'#7a8a3c'}"/>`;
+ const ch=(sc.karakterler||[]).slice(0,3),xs=ch.length===1?[180]:ch.length===2?[130,240]:[100,185,270];
+ ch.forEach((c,i)=>{const x=xs[i],cc=hex(c.renk,col2(i));g+=`<g class="fig" id="fig${i}"><ellipse cx="${x}" cy="200" rx="18" ry="4" fill="#0004"/><path d="M${x-16} 200 L${x-11} 158 Q${x} 150 ${x+11} 158 L${x+16} 200z" fill="${cc}"/><circle cx="${x}" cy="142" r="11" fill="#f0cfae"/><path d="M${x-11} 140 a11 11 0 0 1 22 0 q-11 -6 -22 0z" fill="#3a2a22"/><text x="${x}" y="214" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" stroke="#0008" stroke-width="3" paint-order="stroke">${esc(c.ad)}</text></g>`});
+ if(sc.hava==='rain')for(let i=0;i<70;i++)g+=`<path class="rain" style="animation-delay:-${(i%10)/10}s" d="M${(i*53)%370} ${(i*29)%200} l-3 10" stroke="#cfe3ff" stroke-width="1" opacity=".7"/>`;
+ if(sc.hava==='snow')for(let i=0;i<60;i++)g+=`<circle class="snow" style="animation-delay:-${i%5}s" cx="${(i*61)%360}" cy="${(i*31)%200}" r="${1+i%2}" fill="#fff" opacity=".9"/>`;
+ if(sc.hava==='wind')for(let i=0;i<8;i++)g+=`<path class="wind" style="animation-delay:-${i/3}s" d="M${(i*47)%300} ${30+i*15} q20 -6 40 0 t40 0" fill="none" stroke="#ffffff88" stroke-width="1.5"/>`;
+ return g}
+const col2=i=>['#2f6fdb','#e0263f','#2a9d8f'][i];
+let SC=null,scToken=0,scFmt='gorsel';
+/* Ton ve karakter tipi -> hız, perde, ses yüksekliği */
+const TON={sakin:[1,1,1],fısıltı:[.86,1.05,.45],öfkeli:[1.14,.9,1],hüzünlü:[.84,.92,.8],heyecanlı:[1.16,1.12,1],korkmuş:[1.1,1.15,.8],alaycı:[.96,1.06,1],coşkulu:[1.1,1.1,1],yorgun:[.8,.88,.75],resmî:[.95,.95,1],gizemli:[.88,.95,.7],şaşkın:[1.05,1.12,1]};
+const TIP={kadın:['airy',1.12,1],erkek:['buttery',.86,0],çocuk:['glassy',1.45,1],'yaşlı kadın':['rounded',1,3],'yaşlı erkek':['rounded',.72,2],anlatıcı:['rounded',.96,2]};
+function lineVoice(L){const ch=(SC.karakterler||[]).find(c=>c.ad===L.k),tip=TIP[low(ch?.tip||'')]||(ch?TIP.erkek:TIP.anlatıcı),ton=TON[low(L.ton||'')]||TON.sakin,ci=(SC.karakterler||[]).indexOf(ch);
+ const vs=tts?.web?trVoices():[],wv=vs.length?vs[(tip[2]+Math.max(0,ci))%vs.length]:null,VX=['buttery','airy','glassy','rounded'];
+ const sameTip=(SC.karakterler||[]).filter((c,j)=>j<ci&&TIP[low(c.tip||'')]===tip).length;
+ return{voice:sameTip?VX[(VX.indexOf(tip[0])+sameTip)%4]:tip[0],webVoice:wv,rate:ton[0]*(1+sameTip*.06),pitch:tip[1]*ton[1]*(1-sameTip*.08),volume:ton[2]}}
+/* Ortam sesi ve efektler (Web Audio ile cihazda üretilir) */
+let AC=null,amb=null;
+const ac=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+function noise(c,sec=2){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function noiseSrc(c,type,freq,q,gain,dest){const s=c.createBufferSource();s.buffer=noise(c);s.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=c.createGain();g.gain.value=gain;s.connect(f).connect(g).connect(dest);s.start();return{s,f,g}}
+function lfo(c,param,rate,depth){const o=c.createOscillator(),g=c.createGain();o.frequency.value=rate;g.gain.value=depth;o.connect(g).connect(param);o.start();return o}
+function startAmb(sc){stopAmb();try{const c=ac(),m=c.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(1,c.currentTime+1.5);m.connect(c.destination);const nodes=[],ivs=[];
+ const h=sc.hava,M=sc.mekan;
+ if(h==='rain'){nodes.push(noiseSrc(c,'highpass',1200,.5,.09,m).s,noiseSrc(c,'lowpass',600,.5,.05,m).s)}
+ if(h==='wind'||M==='mountain'||M==='plain'){const n=noiseSrc(c,'bandpass',420,.9,h==='wind'?.16:.06,m);nodes.push(n.s,lfo(c,n.f.frequency,.13,220),lfo(c,n.g.gain,.09,h==='wind'?.08:.03))}
+ if(h==='snow'){const n=noiseSrc(c,'lowpass',300,.5,.035,m);nodes.push(n.s)}
+ if(M==='sea'){const n=noiseSrc(c,'lowpass',520,.7,.1,m);nodes.push(n.s,lfo(c,n.g.gain,.11,.08))}
+ if(M==='city'||M==='street'){nodes.push(noiseSrc(c,'lowpass',240,.7,.07,m).s)}
+ if(M==='cathedral'){const o=c.createOscillator(),g=c.createGain();o.frequency.value=55;g.gain.value=.03;o.connect(g).connect(m);o.start();nodes.push(o)}
+ if(M==='office'||M==='room'){ivs.push(setInterval(()=>click(c,m,M==='office'?.12:.07),1000))}
+ if(sc.zaman==='night'&&(M==='plain'||M==='mountain'))ivs.push(setInterval(()=>cricket(c,m),1700));
+ amb={m,nodes,ivs}}catch(e){amb=null}}
+function stopAmb(){if(!amb)return;const{m,nodes,ivs}=amb;amb=null;ivs.forEach(clearInterval);try{m.gain.cancelScheduledValues(AC.currentTime);m.gain.setValueAtTime(m.gain.value,AC.currentTime);m.gain.linearRampToValueAtTime(0,AC.currentTime+.8);setTimeout(()=>nodes.forEach(n=>{try{n.stop()}catch(e){}}),900)}catch(e){}}
+function env(c,dest,peak,a,d){const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(peak,c.currentTime+a);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+a+d);g.connect(dest);return g}
+function burst(c,dest,type,freq,peak,a,d,at=0){setTimeout(()=>{const s=c.createBufferSource();s.buffer=noise(c,1);const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;s.connect(f).connect(env(c,dest,peak,a,d));s.start();s.stop(c.currentTime+a+d+.05)},at)}
+function tone(c,dest,freq,peak,d,at=0,type='sine'){setTimeout(()=>{const o=c.createOscillator();o.type=type;o.frequency.value=freq;o.connect(env(c,dest,peak,.005,d));o.start();o.stop(c.currentTime+d+.05)},at)}
+function click(c,dest,p){burst(c,dest,'highpass',3000,p,.001,.03)}
+function cricket(c,dest){for(let i=0;i<3;i++)tone(c,dest,4200,.02,.05,i*70)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function sfx(t){let c;try{c=ac()}catch(e){return sleep(900)}const d=c.destination,s=low(t);
+ if(/kapı|vur|tıkla/.test(s)){[0,260,520].forEach(at=>{tone(c,d,95,.55,.18,at);burst(c,d,'lowpass',500,.35,.003,.12,at)});return sleep(1100)}
+ if(/ayak|adım/.test(s)){for(let i=0;i<6;i++)burst(c,d,'lowpass',700,.3,.005,.14,i*380);return sleep(2400)}
+ if(/gök|gürül|şimşek/.test(s)){burst(c,d,'lowpass',130,.9,.05,2.6);burst(c,d,'lowpass',300,.4,.01,.5);return sleep(2600)}
+ if(/saat|tik/.test(s)){for(let i=0;i<5;i++)click(c,d,.3);for(let i=1;i<5;i++)setTimeout(()=>click(c,d,.3),i*600);return sleep(2600)}
+ if(/çan|zil|ezan/.test(s)){tone(c,d,523,.25,2.2);tone(c,d,784,.12,1.8);tone(c,d,1046,.06,1.2);return sleep(2200)}
+ if(/kalabal|uğultu|pazar/.test(s)){const n=noiseSrc(c,'bandpass',900,.8,0,d);n.g.gain.linearRampToValueAtTime(.12,c.currentTime+.4);n.g.gain.linearRampToValueAtTime(0,c.currentTime+2.4);setTimeout(()=>n.s.stop(),2500);return sleep(2400)}
+ if(/dalga|deniz/.test(s)){const n=noiseSrc(c,'lowpass',700,.7,0,d);n.g.gain.linearRampToValueAtTime(.25,c.currentTime+1.2);n.g.gain.linearRampToValueAtTime(0,c.currentTime+3);setTimeout(()=>n.s.stop(),3100);return sleep(2800)}
+ if(/rüzgâr|rüzgar|fırtına/.test(s)){const n=noiseSrc(c,'bandpass',500,1,0,d);n.g.gain.linearRampToValueAtTime(.25,c.currentTime+1);n.g.gain.linearRampToValueAtTime(0,c.currentTime+3);lfo(c,n.f.frequency,.5,250);setTimeout(()=>n.s.stop(),3100);return sleep(2800)}
+ if(/yağmur/.test(s)){const n=noiseSrc(c,'highpass',1000,.5,0,d);n.g.gain.linearRampToValueAtTime(.18,c.currentTime+.8);n.g.gain.linearRampToValueAtTime(0,c.currentTime+3);setTimeout(()=>n.s.stop(),3100);return sleep(2800)}
+ if(/kağıt|sayfa|mektup/.test(s)){burst(c,d,'highpass',2500,.2,.02,.25);burst(c,d,'highpass',2000,.15,.02,.3,300);return sleep(900)}
+ if(/at |nal|araba/.test(s)){for(let i=0;i<8;i++){burst(c,d,'bandpass',900,.3,.002,.07,i*300);burst(c,d,'bandpass',900,.25,.002,.07,i*300+110)}return sleep(2500)}
+ if(/müzik|ney|keman|şarkı/.test(s)){[440,494,523,494,440,392].forEach((f,i)=>tone(c,d,f,.08,.5,i*420,'triangle'));return sleep(2700)}
+ burst(c,d,'bandpass',800,.15,.3,.9);return sleep(1200)}
+/* Gösterim */
+function scShow(i){const L=SC.replikler[i];if(!L)return;document.querySelectorAll('#scLines li').forEach((li,j)=>li.classList.toggle('on',j===i));
+ const efekt=/^efekt$/i.test(L.k||'');$('rSp').textContent=efekt?'Ses efekti':L.k;$('rTx').textContent=efekt?'('+L.metin+')':L.metin;$('rTon').textContent=!efekt&&L.ton?L.ton:'';$('radio').classList.add('live');
+ const ci=(SC.karakterler||[]).slice(0,3).findIndex(c=>c.ad===L.k),n=SC.karakterler.length,xs=n===1?[50]:n===2?[36,67]:[28,51,75];
+ document.querySelectorAll('#scSvg .fig').forEach((f,j)=>f.classList.toggle('sp',j===ci));
+ if(efekt){$('bub').textContent='';$('cap').textContent='♪ '+L.metin}else if(ci>=0){$('bub').textContent=L.metin;$('bub').style.left=Math.min(78,Math.max(22,xs[ci]))+'%';$('cap').textContent=''}else{$('bub').textContent='';$('cap').textContent=L.metin}}
+function scIdle(t){document.querySelectorAll('#scSvg .fig').forEach(f=>f.classList.remove('sp'));$('radio').classList.remove('live');$('scPlay').textContent=t}
+function scStop(){scToken++;try{tts?.stop()}catch(e){}stopAmb();scIdle('Oynat')}
+async function scPlay(){scStop();const tok=++scToken,L=SC.replikler;$('scPlay').textContent='Baştan oynat';startAmb(SC);await sleep(700);
+ for(let i=0;i<L.length;i++){if(tok!==scToken)return;scShow(i);const l=L[i];
+  if(/^efekt$/i.test(l.k||''))await sfx(l.metin);
+  else if(tts)await speakLine(String(l.metin),lineVoice(l));
+  else await sleep(Math.max(2400,String(l.metin).length*65));
+  if(tok!==scToken)return;await sleep(Math.min(1500,Math.max(150,+l.ara||350)))}
+ if(tok===scToken){stopAmb();scIdle('Tekrar oynat')}}
+$('scPlay').onclick=scPlay;$('scStop').onclick=scStop;
+function setFmt(f){scFmt=f;document.querySelectorAll('#scFmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));$('scGo').textContent=f==='radyo'?'Radyo tiyatrosunu hazırla':'Sahneyi kur';if(SC){$('stage').hidden=f==='radyo';$('radio').hidden=f!=='radyo'}}
+document.querySelectorAll('#scFmt button').forEach(b=>b.onclick=()=>setFmt(b.dataset.f));
+$('scGo').onclick=async e=>{const t=scText();if(!sample){$('scLines').innerHTML='<li class="note">Sahne ve radyo tiyatrosu için yapay zekâ gerekiyor; bu görünümde kullanılamıyor.</li>';return}
+ if(kel(t).length<6){$('scLines').innerHTML='<li class="note">Sahnelenecek en az bir iki cümlelik metin gerekiyor.</li>';return}
+ const b=e.currentTarget,radyo=scFmt==='radyo';busyBtn(b,true,radyo?'Stüdyo hazırlanıyor…':'Sahne kuruluyor…');scStop();
+ try{const r=await sample.json(`Sen deneyimli bir ${radyo?'radyo tiyatrosu':'tiyatro'} yönetmenisin. Aşağıdaki Türkçe metni ${radyo?'TRT radyo tiyatrosu geleneğinde, yalnızca sesle anlatılan':'kısa, sesli ve çizilecek dekoru olan'} bir sahneye dönüştür. Metindeki olayları ve üslubu koru; anlatıcıyı kullan, karakterlerin ağzından doğal, konuşulur replikler yaz. Metinde açık karakter yoksa metnin ruhuna uygun en fazla iki figür yarat.
+Her replik için oyuncuya bir "ton" ver; ton, repliğin duygusuna gerçekten uysun (sakin, fısıltı, öfkeli, hüzünlü, heyecanlı, korkmuş, alaycı, coşkulu, yorgun, resmî, gizemli, şaşkın). Sahne geçişleri ve önemli anlar için "Efekt" satırları ekle (k:"Efekt"; metin şunlardan biri: kapı vurulur, ayak sesleri, gök gürültüsü, saat tıkırtısı, çan sesi, kalabalık uğultusu, dalga sesi, rüzgâr, yağmur, kağıt hışırtısı, at nalı, uzaktan bir müzik). "ara": replikten sonraki sessizlik, milisaniye (150-1500); dramatik anlarda uzat.
+Dekor: mekan = sea | mountain | plain | city | room | street | cathedral | office; zaman = dawn | day | dusk | night; hava = clear | rain | snow | wind. Karakter tipi: kadın | erkek | çocuk | yaşlı kadın | yaşlı erkek.
+METİN: «${t.slice(0,2400)}»
+YALNIZCA JSON döndür:
+{"baslik":"eserin adı","mekan":"...","zaman":"...","hava":"...","karakterler":[{"ad":"kısa ad","tip":"kadın|erkek|çocuk|yaşlı kadın|yaşlı erkek","renk":"#rrggbb"}],"replikler":[{"k":"Anlatıcı | karakter adı | Efekt","metin":"en fazla 200 karakter","ton":"...","ara":400}]}
+En fazla 3 karakter (Anlatıcı karakter sayılmaz). ${radyo?'12-18 satır, en az 3 efekt; açılışta ortamı kuran bir efekt ve anlatıcı olsun, sonda etkileyici bir kapanış.':'6-10 satır, en fazla 2 efekt.'}`,{modelTier:'default'});
+  if(!Array.isArray(r?.replikler)||!r.replikler.length)throw{message:'Sahne oluşmadı, tekrar deneyin.'};
+  r.karakterler=(r.karakterler||[]).filter(c=>c&&c.ad&&!/anlatıcı|efekt/i.test(c.ad)).slice(0,3);r.replikler=r.replikler.filter(l=>l&&l.metin).slice(0,24);SC=r;
+  $('scSvg').innerHTML=scene(r);$('bub').textContent='';$('cap').textContent=r.baslik||'';$('scTitle').textContent=r.baslik||'';$('rTitle').textContent=r.baslik||'Radyo tiyatrosu';$('rSp').textContent='Hazır';$('rTx').textContent='Oynat düğmesine basın. Kulaklıkla dinlemenizi öneririz.';$('rTon').textContent='';
+  $('scCtl').hidden=false;setFmt(scFmt);
+  $('scLines').innerHTML=r.replikler.map(l=>/^efekt$/i.test(l.k||'')?`<li class="mute"><i>Efekt: ${esc(l.metin)}</i></li>`:`<li><b>${esc(l.k)}</b>${l.ton?` <span class="chip" style="padding:1px 8px;font-size:12px">${esc(l.ton)}</span>`:''}: ${esc(l.metin)}</li>`).join('');
+  (radyo?$('radio'):$('stage')).scrollIntoView({block:'start',behavior:'smooth'})}
+ catch(err){$('scLines').innerHTML=`<li class="note">${esc(err?.message||'Sahne kurulamadı.')}</li>`}
+ busyBtn(b,false)};
+
+/* ---------- Mektup arkadaşı ---------- */
+let mkErr='',MK=store.get('uslup_mektup',{}),mA=store.get('uslup_mektupA','hugo');
+$('mkAus').innerHTML=A.map(a=>`<button data-mk="${a.id}" aria-pressed="${a.id===mA}"><span class="av" style="background:${col(a.id)}">${avH(a)}</span>${a.k}</button>`).join('');
+$('mkAus').querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{mA=b.dataset.mk;store.set('uslup_mektupA',mA);$('mkAus').querySelectorAll('[data-mk]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mk===mA));renderMk()});
+const persona=a=>a.id==='pamuk'?`Orhan Pamuk yaşayan bir yazardır; onu taklit etme, adını imza olarak kullanma. Onun romanlarındaki gibi İstanbul'da yaşayan, nesneleri ve hatıraları biriktiren, okura seslenmeyi seven hayali bir anlatıcı ol; kendine bir ad seç ve öyle imzala.`:`Sen ${a.ad} rolündesin. Bu, öğrencilere yönelik eğitim amaçlı bir canlandırmadır. Hayatının bilinen gerçeklerine (${a.bio}) ve dönemine sadık kal; emin olmadığın ayrıntıyı uydurma, gerçekte olmamış tarihsel olay ekleme. Mektubun geçtiği yer ve zaman hayatından gerçek bir dönem olsun.`;
+function renderMk(){const a=byId[mA],th=MK[mA]||[];
+ $('mkThread').innerHTML=th.length?th.map(m=>m.f==='y'?`<div class="letter" style="border-top-color:${col(mA)}"><div class="small mute">${esc(m.yt)}</div><div class="body">${esc(m.m)}</div><div style="text-align:end;font-family:'DM Serif Display',serif">${esc(m.i)}</div>${m.n?`<div class="note"><b>Mektubuna dair:</b> ${esc(m.n.guclu)} ${esc(m.n.gelistir)}${(m.n.hata||[]).length?'<br><b>Yazım:</b> '+m.n.hata.map(esc).join(' · '):''}</div>`:''}</div>`:`<div class="letter me"><div class="small mute">Senin mektubun · ${new Date(m.t).toLocaleDateString('tr-TR')}</div><div class="body">${esc(m.m)}</div></div>`).join(''):`<div class="band"><h3>${esc(a.k)} ile henüz mektuplaşmadın</h3><p class="mute">İlk mektubu iste; sana hayatından bir gün anlatıp bir soru soracak.</p></div>`;
+ const lastY=[...th].reverse().find(m=>m.f==='y');$('mkNew').textContent=th.length?'Yeni mektup iste':`${a.k}'dan ilk mektubu iste`;
+ if(mkErr){$('mkThread').insertAdjacentHTML('beforeend',`<p class="note">${esc(mkErr)}</p>`);mkErr=''}
+ $('mkIn').placeholder=lastY?`${lastY.i||a.k} için cevabını yaz…`:'Önce bir mektup iste…'}
+async function mkAsk(reply,b){const a=byId[mA];if(!sample){$('mkThread').insertAdjacentHTML('beforeend','<p class="note">Mektuplar yapay zekâ ile çalışır; bu görünümde kullanılamıyor.</p>');return}
+ const th=MK[mA]||[],hist=th.slice(-6).map(m=>(m.f==='y'?'YAZAR':'KULLANICI')+': '+m.m).join('\n---\n');
+ busyBtn(b,true,'Mektup yazılıyor…');
+ try{const r=await sample.json(`${persona(a)}
+Üslubun: ${a.uslup}
+Türkçe yaz${['dosto','kafka','hugo'].includes(a.id)?' (iyi bir Türkçe çevirinin diliyle)':''}. Kullanıcı bir lise ya da üniversite öğrencisi olabilir; sıcak, samimi ve öğretici ol. Mektup 140-220 kelime olsun ve sonunda kullanıcıya ya kişisel bir soru sor ya da küçük bir yazma görevi ver. Eserlerinden uzun alıntı yapma.
+${hist?'ŞİMDİYE KADARKİ MEKTUPLAŞMA:\n'+hist+'\n':''}${reply?`KULLANICININ YENİ MEKTUBU: «${reply}»\nBu mektuba cevap ver. Ayrıca "not" alanında, karakterden çıkıp bir öğretmen olarak, kullanıcının mektubunun üslubu hakkında bir güçlü yan ve bir geliştirme önerisi yaz; varsa en fazla 4 yazım/noktalama hatasını "yanlış → doğru" biçiminde listele.`:'Kullanıcıya yeni bir mektup yaz.'}
+YALNIZCA JSON döndür: {"yer_tarih":"ör. Hauteville House, Guernsey, 1862 kışı","mektup":"mektubun metni, hitapla başlasın","imza":"imza"${reply?',"not":{"guclu":"","gelistir":"","hata":[]}':''}}`,{modelTier:'default',cache:false});
+  if(!r?.mektup)throw{message:'Mektup gelmedi, tekrar deneyin.'};
+  if(reply){th.push({f:'b',m:reply,t:Date.now()});$('mkIn').value='';$('mkIn').dispatchEvent(new Event('input',{bubbles:true}))}
+  th.push({f:'y',m:r.mektup,yt:r.yer_tarih||'',i:r.imza||a.k,n:reply?r.not:null,t:Date.now()});MK[mA]=th.slice(-30);store.set('uslup_mektup',MK);renderMk();
+  $('mkThread').lastElementChild?.scrollIntoView({block:'start',behavior:'smooth'})}
+ catch(err){mkErr=err?.message||'Mektup alınamadı.'}
+ busyBtn(b,false);renderMk()}
+$('mkNew').onclick=e=>mkAsk('',e.currentTarget);
+$('mkGo').onclick=e=>{const v=$('mkIn').value.trim();if(kel(v).length<3){$('mkIn').focus();return}if(!(MK[mA]||[]).length){$('mkIn').placeholder='Önce bir mektup isteyin.';return}mkAsk(v,e.currentTarget)};
+renderMk();
+
+/* ---------- Konuşarak yazma (her metin kutusu) ---------- */
+var dTarget=null,dBase='',dFinal='';
+const MICI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const DF=['txt','chatIn','mkIn','amIn','scTxt'];
+DF.forEach(id=>{const el=$(id),w=document.createElement('div');w.className='fld';el.before(w);w.append(el);if(el.hidden){el.hidden=false;w.hidden=true}
+ const b=document.createElement('button');b.type='button';b.className='dm';b.dataset.dm=id;b.setAttribute('aria-label','Konuşarak yaz');b.setAttribute('aria-pressed','false');b.innerHTML=MICI;w.append(b);
+ b.onclick=()=>{
+  if(!dict){let h=w.nextElementSibling;if(!h?.classList.contains('dhint')){h=document.createElement('p');h.className='dhint';w.after(h)}
+   h.textContent='Bu görünümde uygulamanın mikrofonu açılamıyor (Chrome, Edge ya da Claude masaüstü uygulamasında çalışır). Telefonda klavyenizdeki mikrofon tuşuna basarak da konuşarak yazabilirsiniz.';el.focus();return}
+  if(b.classList.contains('live')){dict.stop().catch(()=>{});return}
+  dTarget=id;dBase=el.value;dFinal='';
+  {const h0=w.nextElementSibling;if(h0?.classList.contains('dhint'))h0.remove()}
+  dictStart().catch(async e=>{dTarget=null;let h=w.nextElementSibling;if(!h?.classList.contains('dhint')){h=document.createElement('p');h.className='dhint';w.after(h)}h.textContent=await micMsg(e)+' Klavyedeki mikrofon tuşuyla da konuşarak yazabilirsiniz.'})}});
+function dFill(partial){const el=$(dTarget);if(!el)return;const add=[dFinal,partial].filter(Boolean).join(' ');el.value=dBase+(dBase&&add&&!/\s$/.test(dBase)?' ':'')+add;el.dispatchEvent(new Event('input',{bubbles:true}));if(el.tagName==='TEXTAREA')el.scrollTop=el.scrollHeight}
+function dState(state){const on=state==='listening';
+ document.querySelectorAll('.dm').forEach(b=>{const me=on&&b.dataset.dm===dTarget;b.classList.toggle('live',me);b.setAttribute('aria-pressed',me);b.setAttribute('aria-label',me?'Dinlemeyi durdur':'Konuşarak yaz')});
+ if(!on&&dTarget){const id=dTarget;dFill('');dTarget=null;
+  if(id==='txt')cnt();
+  if(id==='chatIn'&&$('chatIn').value.trim()&&dFinal)$('chatF').requestSubmit()}}
+/* Cevapları sesli oku */
+let vOn=store.get('uslup_vOn',false);$('vOn').checked=vOn;$('vOn').onchange=()=>{vOn=$('vOn').checked;store.set('uslup_vOn',vOn);if(!vOn)try{tts?.stop()}catch(e){}};
+async function speakOut(t){if(!vOn||!t)return;if(tts){await speakLine(t);return}
+ if('speechSynthesis' in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u)}catch(e){}}}
+
+route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
